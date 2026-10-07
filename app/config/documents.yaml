@@ -1,0 +1,79 @@
+# Configurazione per documento, indicizzata per doc_id.
+#
+# - file: nome del PDF del manuale.
+# - edizione: come compare nel manuale.
+# - modelli: nomi con cui l'utente indica il manuale (filtro `model_filter`); non cambiano l'indice.
+# - nota_normativa e sezioni_fiscali (facoltative, non usate per questo manuale: la nota non è scritta nel manuale):
+#   la nota si mostra con ogni risposta che cita una sezione fiscale; le sezioni valgono anche per le sottosezioni.
+# - avvisi: frasi del manuale da mostrare quando la risposta cita una delle "sezioni".
+#   "testo" è copiato alla lettera dalla sezione "fonte": l'ingestione lo verifica e si
+#   ferma se non lo trova.
+#
+# Una modifica a questo file cambia l'hash del documento: alla successiva ingestione il
+# documento viene reindicizzato.
+
+printf:
+  file: printf-manuale.pdf
+  edizione: "Rev.00, Rel. 10/12 v.03"  # ultima pagina del manuale
+  modelli: ["RCH PRINT! F", "PRINT! F", "PRINT F"]  # nomi con cui si filtra per modello (model_filter)
+  avvisi:
+    - sezioni: ["6.1", "6.1.1"]
+      fonte: "1.2"
+      testo: >-
+        Gli scontrini di chiusura giornaliera devono essere conservati per 10 anni dalla
+        data di emissione
+    - sezioni: ["2.2"]
+      fonte: "1.2"
+      testo: >-
+        la memoria DGFE (supporto Multi Media Card, specifico e certificato dal produttore)
+        deve essere conservata per due anni dalla data dell’ultima registrazione (scontrino
+        fiscale) effettuata
+    - sezioni: ["3.11"]
+      fonte: "3.11"
+      testo: >-
+        la seguente procedura può essere utilizzata esclusivamente per il cambio dell’ORA.
+        Non modificare la DATA; contattare il centro assistenza se la data non fosse corretta.
+    - sezioni: ["3.11"]
+      fonte: "10.1"
+      testo: >-
+        la legge stabilisce che non è possibile modificare l'ora se è già stato emesso uno
+        scontrino fiscale
+    - sezioni: ["3.12"]
+      fonte: "10.1"
+      testo: >-
+        L'intestazione dello scontrino deve contenere, a cura dell'utilizzatore, l'esatta
+        ragione sociale, completa di indirizzo e partita IVA.
+    - sezioni: ["3.17"]
+      fonte: "3.17"
+      testo: >-
+        Se viene eseguita la chiusura giornaliera, la segnalazione cessa (non eseguire altri
+        scontrini fiscali fino allo scadere della mezzanotte).
+    - sezioni: ["11.1"]
+      fonte: "1.2"
+      testo: >-
+        L'apparecchio contiene una batteria ricaricabile al LITIO la cui sostituzione è
+        consentita esclusivamente da parte del personale tecnico autorizzato.
+  # Operazioni diverse che gli operatori chiamano spesso con le stesse parole. Se la
+  # domanda usa un "attivatore" di almeno due opzioni e nessuna parola che "precisa"
+  # l'operazione, il sistema chiede quale serve invece di rispondere (vedi
+  # app/core/retrieval/clarification.py). Gli attivatori sono radici ("annull" vale per
+  # annullare, annullo, annulla); le parole brevi ("reso") valgono solo intere.
+  operazioni_simili:
+    - chiarimento: "Nel manuale storno, annullo e reso sono operazioni diverse. Quale ti serve?"
+      precisano: ["ultimo", "ultima", "articolo", "tutto", "intero", "merce", "credito"]
+      opzioni:
+        - domanda: "Come annullo l'ultimo articolo registrato?"
+          sezioni: ["4.10.2"]
+          attivatori: ["annull", "cancell"]
+        - domanda: "Come storno un articolo registrato prima, nello scontrino in corso?"
+          sezioni: ["4.10.3"]
+          attivatori: ["storn", "annull", "cancell"]
+        - domanda: "Come annullo tutto lo scontrino in corso?"
+          sezioni: ["4.10.4"]
+          attivatori: ["storn", "annull", "cancell"]
+        - domanda: "Come registro un reso merce nello scontrino?"
+          sezioni: ["4.9"]
+          attivatori: ["reso", "restitu"]
+        - domanda: "Come emetto una nota di credito per rimborsare il cliente?"
+          sezioni: ["4.13"]
+          attivatori: ["reso", "restitu"]

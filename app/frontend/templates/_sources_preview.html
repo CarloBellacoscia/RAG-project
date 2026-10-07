@@ -1,0 +1,6 @@
+<p class="preview-label">Sto leggendo queste pagine del manuale…</p>
+<ul class="preview-sources">
+  {% for c in sources %}
+    <li>{{ c.document }} · p.{{ c.pages }} · {{ c.section_title }}</li>
+  {% endfor %}
+</ul>

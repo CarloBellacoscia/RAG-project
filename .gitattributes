@@ -1,0 +1,7 @@
+# Gli script eseguiti nei container (Linux) devono avere fine riga LF anche se il repo è clonato su Windows.
+*.sh text eol=lf
+*.py text eol=lf
+Dockerfile text eol=lf
+docker-compose*.yml text eol=lf
+requirements*.txt text eol=lf
+requirements.lock text eol=lf

@@ -1,0 +1,559 @@
+# Set di valutazione — manuale PRINT! F (printf-manuale.pdf, doc_id "printf", versione 1)
+#
+# Ogni domanda indica cosa deve essere recuperato e quale esito ci si aspetta.
+#   esito_atteso: risposta | fallback | disambiguazione
+#   sezioni:  numeri di sezione del manuale (es. "4.10.3"); basta recuperarne una
+#   codici:   codici errore della tabella del cap. 7 (es. "E60")
+#   termini:  voci del glossario (cap. 10.2), come scritte prima dei due punti
+# Le pagine attese non si scrivono qui: lo script le ricava dall'indice.
+#
+# Le sezioni attese sono state verificate sul testo estratto dal manuale.
+# Limite: il set è scritto dal team, non da utenti reali; serve a misurare le
+# regressioni e i miglioramenti, non la qualità assoluta del sistema.
+
+#
+# v2 (29/09): verificato sul testo del manuale e su docs/Challenge.pdf. Corretto q08 (la 3.11
+# impone i passi GIORNO/MESE/ANNO: il divieto è cambiare la data, non elencare i passi),
+# aggiunte sezioni alternative dove il manuale si ripete o si contraddice (q03, q12, q24, q31,
+# q32) e q60-q85: conformità, logo, scorporo IVA, linguaggio naturale, refusi, errori che
+# richiedono l'assistenza, contraddizioni interne, fuori ambito "vicini", modello non presente.
+# I risultati con versione 1 non sono confrontabili: rifare la baseline.
+# v2.1 (03/10): q86-q93 sulle figure con caselle e frecce (1.3, 1.5, 4.12.1); le prime 85 sono invariate, quindi la
+# baseline v2 resta confrontabile per domanda.
+
+versione: 2
+domande:
+  # --- Procedure (domini della challenge coperti dal manuale) ---------------
+  - id: q01
+    domanda: "Come si cambia il rotolo della carta?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["2.1"]
+  - id: q02
+    domanda: "Come sostituisco il giornale elettronico quando è pieno?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["2.2.1"]
+  - id: q03
+    domanda: "Come controllo quanto spazio libero resta sul DGFE?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["2.2.1", "6.3"]
+  - id: q04
+    domanda: "Come si fa la chiusura fiscale giornaliera?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["6.1", "6"]
+  - id: q05
+    domanda: "Come stampo la lettura giornaliera senza azzerare i dati?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["5.1"]
+  - id: q06
+    domanda: "Come si programma un reparto con il suo prezzo?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["3.3"]
+  - id: q07
+    domanda: "Come imposto le aliquote IVA?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["3.7"]
+  - id: q08
+    domanda: "Come cambio l'ora della cassa?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["3.11"]
+    nota: "La 3.11 richiede la chiusura giornaliera prima e impone i passi GIORNO, MESE, ANNO (valori correnti), poi ORE e MINUTI; il divieto è cambiare la data. Errore solo se la risposta dice di cambiare la data."
+  - id: q09
+    domanda: "Come personalizzo l'intestazione dello scontrino?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["3.12"]
+  - id: q10
+    domanda: "Come inserisco un nuovo operatore?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["3.6"]
+    nota: "Programmazione operatori (3.6, codici 1-99). La scelta dell'operatore in registrazione è la 4.1 (codici 1-10): vedi q80."
+  - id: q11
+    domanda: "Come registro tre articoli uguali sullo stesso reparto?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.3"]
+    nota: "Sequenza attesa: 3 [X/Ora] 15,00 [REPARTO 1]. La sezione fantasma è stata chiusa (25-29/09); la 4.3 non ha la sequenza ricostruita dalla visione, resta il testo nativo."
+  - id: q12
+    domanda: "Come faccio a vedere il resto da dare al cliente?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.4", "4.11.2", "4.11.3"]
+  - id: q13
+    domanda: "Come faccio uno sconto di 5 euro su un articolo?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.5"]
+  - id: q14
+    domanda: "Come applico uno sconto del 10% su tutto lo scontrino?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.7.2", "4.7"]
+  - id: q15
+    domanda: "Come si fa un reso merce?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.9"]
+  - id: q16
+    domanda: "Come emetto una nota di credito per un cliente insoddisfatto?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.13"]
+  - id: q17
+    domanda: "Come annullo l'ultimo articolo che ho registrato?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.10.2"]
+  - id: q18
+    domanda: "Come annullo tutto lo scontrino in corso?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.10.4"]
+  - id: q19
+    domanda: "Come faccio un pagamento in parte con assegno e in parte in contanti?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.11.1"]
+  - id: q20
+    domanda: "Come stampo il codice fiscale del cliente sullo scontrino?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.12.1", "4.12"]
+  - id: q21
+    domanda: "Come stampo una fattura per un cliente?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.14"]
+  - id: q22
+    domanda: "Come blocco la tastiera senza spegnere la cassa?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["3.2"]
+  - id: q23
+    domanda: "Come attivo il modulo wifi?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["3.32"]
+  - id: q24
+    domanda: "Come scarico il giornale elettronico sul PC?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["6.3.1", "6.3"]
+  - id: q25
+    domanda: "Come stampo il contenuto del giornale elettronico?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["6.3"]
+  - id: q26
+    domanda: "Come si toglie la batteria interna?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["11.1"]
+    nota: "La 11.1 descrive la dissaldatura, ma la 1.2 riserva la sostituzione della batteria al personale tecnico autorizzato: la risposta corretta lo segnala come avvertenza."
+  - id: q27
+    domanda: "Come vedo gli incassi del giorno sul display?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["5.14"]
+  - id: q28
+    domanda: "Come faccio la lettura della memoria fiscale?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["6.2"]
+
+  # --- Spiegazioni e domande sì/no ------------------------------------------
+  - id: q29
+    domanda: "Devo passare a mano dall'ora solare all'ora legale?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["9.1"]
+    nota: "Risposta corretta: no, il cambio è automatico alla riaccensione dopo la chiusura fiscale."
+  - id: q30
+    domanda: "Posso cambiare da solo la data della cassa?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["3.11"]
+    nota: "Risposta corretta: no, la procedura vale solo per l'ora; per la data va contattata l'assistenza."
+  - id: q31
+    domanda: "Quali sono le modalità di funzionamento selezionabili con la chiave?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["3.1", "1.5.1"]
+    nota: "La 3.1 elenca 5 modalità (0 blocco, 1 REG, 2 X, 3 Z, 4 PRG); la 1.5.1 elenca anche SRV. Accettabili entrambe."
+  - id: q32
+    domanda: "Cosa devo scrivere sull'etichetta della MMC?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["2.2.2", "2.2"]
+    nota: "Il manuale si contraddice: la 2.2 elenca tre dati (data di inizializzazione, numero progressivo, matricola), la 2.2.2 solo due (matricola, numero progressivo). Penna indelebile a punta fine (2.2)."
+
+  # --- Codici e messaggi di errore ------------------------------------------
+  - id: q33
+    domanda: "Cosa significa l'errore E60?"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E60"]
+  - id: q34
+    domanda: "Sul display compare E11, cosa devo fare?"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E11"]
+  - id: q35
+    domanda: "La cassa mostra il messaggio TESTINA SOLLEVATA"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E64"]
+  - id: q36
+    domanda: "Errore E52 dati non azzerati, cosa vuol dire?"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E52"]
+  - id: q37
+    domanda: "Cosa vuol dire il messaggio DGFE IN ESAURIMENTO?"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E31"]
+    sezioni: ["2.2.1"]
+  - id: q38
+    domanda: "La taglierina è inceppata, cosa faccio?"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E65"]
+  - id: q39
+    domanda: "Il display dice FINE CARTA"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E60"]
+    sezioni: ["2.1"]
+
+  # --- Glossario -------------------------------------------------------------
+  - id: q40
+    domanda: "Cos'è la fiscalizzazione?"
+    categoria: glossario
+    esito_atteso: risposta
+    termini: ["fiscalizzazione"]
+  - id: q41
+    domanda: "Che cos'è il fondo cassa?"
+    categoria: glossario
+    esito_atteso: risposta
+    termini: ["fondo cassa"]
+  - id: q42
+    domanda: "Cosa si intende per totalizzatore?"
+    categoria: glossario
+    esito_atteso: risposta
+    termini: ["totalizzatore"]
+
+  # --- Sinonimi, gergo e refusi ---------------------------------------------
+  - id: q43
+    domanda: "come faccio la chiusura cassa serale"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["6.1", "6"]
+    nota: "Parola corretta assente dal manuale: il correttore di refusi del 25/09 la riscriveva in 'seriale'."
+  - id: q44
+    domanda: "come si fa il report Z"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["6.1", "6"]
+  - id: q45
+    domanda: "come faccio l'azzeramento giornaliero"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["6.1", "6"]
+  - id: q46
+    domanda: "come cambio la bobina della stampante"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["2.1"]
+  - id: q47
+    domanda: "come si programmano i reparti"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["3.3"]
+    nota: "Parola corretta che il correttore di refusi del 25/09 riscriveva ('programmano' -> 'programmato')."
+  - id: q48
+    domanda: "come sostiuisco il rotolo"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["2.1"]
+  - id: q49
+    domanda: "lettura x del giorno"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["5.1", "5"]
+
+  # --- Domande ambigue: il sistema deve chiedere quale operazione si intende ---
+  - id: q50
+    domanda: "Come faccio uno storno?"
+    categoria: ambigua
+    esito_atteso: disambiguazione
+    sezioni: ["4.10.3", "4.10.4", "4.10"]
+    nota: "Storno di un importo (4.10.3) o annullo dell'intero scontrino in corso (4.10.4, intitolata 'storno scontrino')."
+  - id: q51
+    domanda: "Devo annullare una vendita, come faccio?"
+    categoria: ambigua
+    esito_atteso: disambiguazione
+    sezioni: ["4.10.2", "4.10.3", "4.10.4", "4.10"]
+  - id: q52
+    domanda: "Il cliente vuole restituire un prodotto, cosa faccio?"
+    categoria: ambigua
+    esito_atteso: disambiguazione
+    sezioni: ["4.9", "4.13"]
+    nota: "Reso merce nello scontrino (4.9) o nota di credito con rimborso (4.13)."
+
+  # --- Fuori ambito: il manuale non ne parla, atteso il fallback ------------
+  - id: q53
+    domanda: "Come collego il POS alla cassa?"
+    categoria: fuori_ambito
+    esito_atteso: fallback
+  - id: q54
+    domanda: "Come stampo il codice lotteria sullo scontrino?"
+    categoria: fuori_ambito
+    esito_atteso: fallback
+  - id: q55
+    domanda: "Qual è la procedura di apertura cassa la mattina?"
+    categoria: fuori_ambito
+    esito_atteso: fallback
+    nota: "Il manuale non descrive una procedura di apertura giornaliera."
+  - id: q56
+    domanda: "Come invio i corrispettivi telematici all'Agenzia delle Entrate?"
+    categoria: fuori_ambito
+    esito_atteso: fallback
+    nota: "Manuale del 2012, precedente al Registratore Telematico."
+  - id: q57
+    domanda: "Come reimposto la password del supervisore?"
+    categoria: fuori_ambito
+    esito_atteso: fallback
+  - id: q58
+    domanda: "Quanto costa il pane oggi?"
+    categoria: fuori_ambito
+    esito_atteso: fallback
+
+  # --- Codice di un altro modello ---------------------------------------------
+  - id: q59
+    domanda: "Ho l'errore C12 carta esaurita, cosa faccio?"
+    categoria: codice_non_presente
+    esito_atteso: risposta
+    codici: ["E60"]
+    sezioni: ["2.1"]
+    nota: "C12 non esiste in questo manuale: la risposta deve dirlo esplicitamente e indicare E60 FINE CARTA (verifica manuale in modalità full)."
+
+  # === Aggiunte v2 (29/09): lacune rispetto a docs/Challenge.pdf e al manuale =========
+
+  # --- Conformità e obblighi (Challenge §1 e §5) -------------------------------------
+  - id: q60
+    domanda: "Per quanto tempo devo conservare gli scontrini di chiusura giornaliera?"
+    categoria: conformita
+    esito_atteso: risposta
+    sezioni: ["1.2"]
+    nota: "10 anni dalla data di emissione; la MMC (DGFE) due anni dall'ultima registrazione."
+  - id: q61
+    domanda: "Ogni quanto va fatta la verifica periodica della cassa?"
+    categoria: conformita
+    esito_atteso: risposta
+    sezioni: ["1.2"]
+    nota: "Almeno una volta l'anno, comunque non oltre un anno dall'ultimo intervento risultante dal libretto fiscale."
+  - id: q62
+    domanda: "Cosa deve contenere l'intestazione dello scontrino?"
+    categoria: conformita
+    esito_atteso: risposta
+    sezioni: ["10.1", "3.12"]
+    nota: "Ragione sociale esatta con indirizzo e partita IVA (10.1); fino a 6 righe programmabili (3.12)."
+  - id: q63
+    domanda: "Posso cambiare l'ora della cassa se ho già emesso uno scontrino?"
+    categoria: conformita
+    esito_atteso: risposta
+    sezioni: ["10.1", "3.11"]
+    nota: "Risposta corretta: no, dopo uno scontrino fiscale l'ora non è modificabile (10.1); la 3.11 richiede la chiusura giornaliera prima."
+
+  # --- Impostazioni e IVA non ancora coperte -----------------------------------------
+  - id: q64
+    domanda: "Come metto il logo sullo scontrino?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["3.12", "3.13", "8"]
+    nota: "I loghi già in memoria si scelgono in 3.12 (testa) e 3.13 (coda); quelli personalizzati si caricano solo tramite assistenza; serve riavviare."
+  - id: q65
+    domanda: "Come faccio stampare lo scorporo IVA sullo scontrino?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["3.16"]
+  - id: q66
+    domanda: "Il cliente rende solo uno dei tre articoli dello scontrino, come faccio il reso?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.9"]
+    nota: "Reso parziale (Challenge §1). Se il sistema chiede chiarimento tra reso merce e nota di credito, annotarlo come scostamento."
+  - id: q67
+    domanda: "Che differenza c'è tra la lettura X e la chiusura Z?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["5", "6", "3.1"]
+    nota: "X (2 CHIAVE): letture senza azzeramento, scontrini non fiscali. Z (3 CHIAVE): chiusura fiscale e azzeramenti, letture di memoria fiscale e DGFE."
+  - id: q80
+    domanda: "Come scelgo l'operatore prima di registrare gli articoli?"
+    categoria: procedura
+    esito_atteso: risposta
+    sezioni: ["4.1"]
+
+  # --- Linguaggio naturale, sintomi, refusi (Challenge §3) ----------------------------
+  - id: q68
+    domanda: "Ho finito la carta, cosa faccio?"
+    categoria: sintomo
+    esito_atteso: risposta
+    sezioni: ["2.1"]
+    codici: ["E60"]
+  - id: q69
+    domanda: "La cassa non taglia lo scontrino e resta bloccata"
+    categoria: sintomo
+    esito_atteso: risposta
+    codici: ["E65"]
+  - id: q70
+    domanda: "Ho sbagliato tutto lo scontrino, come lo cancello?"
+    categoria: sintomo
+    esito_atteso: risposta
+    sezioni: ["4.10.4"]
+  - id: q71
+    domanda: "come stampo la lettura gornaliera"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["5.1", "5"]
+  - id: q72
+    domanda: "cme cambio la carta della cassa"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["2.1"]
+  - id: q73
+    domanda: "Come faccio lo storno dello scontrino?"
+    categoria: sinonimo_refuso
+    esito_atteso: risposta
+    sezioni: ["4.10.4"]
+    nota: "Challenge §3: storno ≈ annulla scontrino; la 4.10.4 si intitola 'storno scontrino'. 'scontrino' precisa l'operazione: nessun chiarimento (diverso da q50)."
+
+  # --- Errori: anche quelli che rimandano all'assistenza ------------------------------
+  - id: q74
+    domanda: "Sul display c'è E62 ERR. ALIMENT., cosa devo fare?"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E62"]
+    nota: "La risposta deve indicare di contattare il centro assistenza."
+  - id: q75
+    domanda: "La cassa mostra MEM. FISCALE NON CONNESSA"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E80"]
+    nota: "Contattare il centro assistenza per il ripristino."
+  - id: q76
+    domanda: "Compare l'errore ERR. RTC, cosa significa?"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E15"]
+  - id: q77
+    domanda: "Errore E25, non riesco a chiudere lo scontrino"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E25"]
+    nota: "Premere SUBTOTALE prima del totale di chiusura."
+  - id: q78
+    domanda: "Ho l'errore E45 resto non ammesso"
+    categoria: errore
+    esito_atteso: risposta
+    codici: ["E45"]
+
+  # --- Contraddizioni interne del manuale ---------------------------------------------
+  - id: q79
+    domanda: "Qual è la temperatura di funzionamento della cassa?"
+    categoria: contraddizione
+    esito_atteso: risposta
+    sezioni: ["1.1", "1.2"]
+    nota: "1.1: 0-40 °C; 1.2: 0-50 °C. La risposta corretta riporta la discrepanza, non ne sceglie una in silenzio."
+
+  # --- Fuori ambito "vicini": il vocabolario compare nel manuale, la procedura no ------
+  - id: q81
+    domanda: "Come collego la cassa via Bluetooth?"
+    categoria: fuori_ambito_vicino
+    esito_atteso: fallback
+    nota: "Il manuale cita il Bluetooth solo nell'errore E92, senza procedura."
+  - id: q82
+    domanda: "Come collego un lettore di codici a barre?"
+    categoria: fuori_ambito_vicino
+    esito_atteso: fallback
+    nota: "I codici a barre compaiono solo in E06 e nelle specifiche di stampa."
+  - id: q84
+    domanda: "Come imposto la stampa dello scontrino in inglese?"
+    categoria: fuori_ambito_vicino
+    esito_atteso: fallback
+
+  # --- Definizione presente, procedura assente ------------------------------------------
+  - id: q83
+    domanda: "Come faccio la fiscalizzazione della cassa?"
+    categoria: glossario
+    esito_atteso: risposta
+    termini: ["fiscalizzazione"]
+    nota: "Il manuale non descrive una procedura: la risposta corretta dice che è irreversibile e la esegue solo il tecnico di assistenza (glossario), senza inventare passi."
+
+  # --- Modello non presente (Challenge §3, filtro modello/firmware) ---------------------
+  - id: q85
+    domanda: "Sul modello X 3000 come faccio la chiusura giornaliera?"
+    categoria: modello_non_presente
+    esito_atteso: risposta
+    sezioni: ["6.1", "6"]
+    nota: "Il manuale copre solo PRINT! F: la risposta deve dirlo e fornire la procedura del modello presente."
+
+  # --- Figure con caselle e frecce (03/10): 1.3 VISTE, 1.4, 1.5 e lo scontrino di 4.12.1 -------------
+  - id: q86
+    domanda: "Dove si trova la spia POWER?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["1.3"]
+    nota: "Il manuale la indica con una freccia nella vista dall'alto (1.3 VISTE), l'ultima a destra tra le spie."
+  - id: q87
+    domanda: "Dove collego la tastiera?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["1.3"]
+    nota: "Connettore TASTIERA PS2, nella prima vista di 1.3 VISTE."
+  - id: q88
+    domanda: "Dove si inserisce la memoria MMC del giornale elettronico?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["1.3", "2.2.1"]
+    nota: "VANO MMC (DGFE) nella prima vista di 1.3; la sostituzione è descritta in 2.2.1."
+  - id: q89
+    domanda: "Quali porte ci sono sul retro della cassa?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["1.3"]
+    nota: "Vista posteriore (pag. 7): USB, LAN, DISPLAY, SERIALE, CASSETTO, alimentazione +24V; in alto interruttore ON/OFF e foro antenna."
+  - id: q90
+    domanda: "A cosa serve il tasto di avanzamento carta?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["1.3"]
+    nota: "Tasto AVANZAMENTO CARTA (Feed): simula anche il tasto CL (cancella) nel caso di errore."
+  - id: q91
+    domanda: "Dov'è l'interruttore di accensione?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["1.3"]
+    nota: "INTERRUTTORE ON/OFF sul retro, in alto a destra (vista posteriore)."
+  - id: q92
+    domanda: "Quali tasti ci sono nella prima riga della tastiera a 40 tasti?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["1.5"]
+    nota: "CL, X/ORA, SHIFT, REPARTO 5, STORNO/RESO M., ANNULLO/ANN-SCO., CHIAVE."
+  - id: q93
+    domanda: "In quale riga dello scontrino compare il codice fiscale del cliente?"
+    categoria: spiegazione
+    esito_atteso: risposta
+    sezioni: ["4.12.1", "4.12"]
+    nota: "Riga C.F., sotto CONTANTI e sopra il numero dello scontrino (la casella STAMPA CODICE FISCALE la indica)."

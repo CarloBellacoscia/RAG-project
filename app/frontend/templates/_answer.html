@@ -1,0 +1,149 @@
+{% macro cite_chips(citations, per_step=false) -%}
+  {%- if per_step and citations %}<span class="step-cites" x-show="showStepSources" x-cloak>{% endif -%}
+  {%- for c in citations %} <a class="cite-chip page-link" href="{{ c.page_link }}" target="_blank" rel="noopener" data-title="{{ c.document }} · p.{{ c.pages }}" data-section="{{ c.section_title }}" title="Mostra la pagina del manuale: pagina stampata {{ c.pages }} (pag. {{ c.pdf_page }} nel visualizzatore PDF) · {{ c.section_title }}">[{{ c.document }} · p.{{ c.pages }} · “{{ c.section_short }}”]</a>{% endfor -%}
+  {%- if per_step and citations %}</span>{% endif -%}
+{%- endmacro %}
+<div class="msg-row assistant-row" x-data="{ showImages: false, showWhy: false, showStepSources: false, showTiming: false, timingTimeout: null }">
+  <div class="bubble assistant qa">
+    {% for note in answer.query_notes %}
+      <p class="query-note">ℹ {{ note }}</p>
+    {% endfor %}
+    {% if answer.fallback %}
+      <div class="fallback">
+        <p class="typewriter">{{ answer.fallback.clarification_question }}</p>
+        {% if answer.fallback.related_faqs and answer.fallback.reason == "disambiguation" %}
+          <div class="clarify-options">
+            {% for option in answer.fallback.related_faqs %}
+              <button type="button" class="clarify-option" data-question="{{ option }}">{{ option }}</button>
+            {% endfor %}
+          </div>
+        {% elif answer.fallback.related_faqs %}
+          <p class="fallback-label">Forse cerchi:</p>
+          <ul>
+            {% for faq in answer.fallback.related_faqs %}
+              <li>{{ faq }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% else %}
+      {% if compliance_notes %}
+        <div class="compliance-notes">
+          <p class="compliance-label">⚠ Avvertenze</p>
+          <ul>
+            {% for n in compliance_notes %}
+              {% if n.kind == "fiscale" %}
+                <li><strong>Operazione fiscale.</strong> {{ n.text }}</li>
+              {% elif n.kind == "modello" %}
+                <li>{{ n.text }}{% if n.citation %}{{ cite_chips([n.citation]) }}{% endif %}</li>
+              {% else %}
+                <li>Dal manuale: «{{ n.text }}»{% if n.citation %}{{ cite_chips([n.citation]) }}{% endif %}</li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <div class="answer-single">
+        {% for b in intro_blocks %}
+          <p class="typewriter">{{ b.html }}{{ cite_chips(b.citations, true) }}</p>
+        {% endfor %}
+        {% if step_blocks %}
+          {% if answer.form == "spiegazione" %}
+            {% for b in step_blocks %}
+              <p class="answer-paragraph typewriter">{{ b.html }}{{ cite_chips(b.citations, true) }}</p>
+            {% endfor %}
+          {% else %}
+            <ol class="plain-steps">
+              {% for b in step_blocks %}<li class="typewriter">{{ b.html }}{{ cite_chips(b.citations, true) }}</li>{% endfor %}
+            </ol>
+          {% endif %}
+        {% endif %}
+        {% for b in closing_blocks %}
+          <p class="answer-outro typewriter">{{ b.html }}{{ cite_chips(b.citations, true) }}</p>
+        {% endfor %}
+        {% if sources %}
+          <div class="sources-list">
+            <p class="sources-label">Fonti
+              <button type="button" class="pill" x-on:click="showStepSources = !showStepSources" x-text="showStepSources ? 'Nascondi fonti per passo' : 'Mostra fonti per passo'"></button>
+            </p>
+            <ul>
+              {% for c in sources %}
+                <li><a class="page-link" href="{{ c.page_link }}" target="_blank" rel="noopener" data-title="{{ c.document }} · p.{{ c.pages }}" data-section="{{ c.section_title }}">[{{ c.document }} · p.{{ c.pages }} · “{{ c.section_title }}”]</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {% if images %}
+          <div class="images" x-show="showImages" x-cloak>
+            {% for img, caption in images %}
+              <figure>
+                <img src="/api/images/{{ img.image_id }}" title="{{ caption or '' }}" alt="{{ caption or 'immagine' }}" class="expandable" data-caption="{{ caption or '' }}">
+                <figcaption>{% if caption %}{{ caption }} {% endif %}<span class="img-ref">{{ img.document }} · p.{{ img.page }}</span>{% if img.page_link %} <a class="img-locate page-link" href="{{ img.page_link }}" target="_blank" rel="noopener" data-box="{{ img.bbox | join(',') }}" data-title="{{ img.document }} · p.{{ img.page }}" data-section="{{ caption or 'Posizione dell’immagine nella pagina' }}" title="Mostra la pagina del manuale con l’immagine evidenziata">Vedi nella pagina</a>{% endif %}</figcaption>
+              </figure>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="answer-controls">
+      {% if answer.confidence_level %}
+        <span class="confidence confidence-{{ answer.confidence_level }}" title="{{ answer.confidence_reason }}">Affidabilità {{ answer.confidence_level }}</span>
+      {% endif %}
+      <button type="button" class="pill" x-on:click="showWhy = !showWhy" x-text="showWhy ? 'Nascondi spiegazione' : 'Perché questa risposta?'"></button>
+      {% if has_images %}
+        <button type="button" class="pill" x-on:click="showImages = !showImages" x-text="showImages ? 'Nascondi immagini' : 'Mostra immagini'"></button>
+      {% endif %}
+    </div>
+
+    <div class="why-panel" x-show="showWhy" x-cloak>
+      {% if answer.fallback %}
+        {% if fallback_explanation %}
+          <p><strong>Perché nessuna risposta:</strong> {{ fallback_explanation }}</p>
+        {% endif %}
+      {% else %}
+        <p><strong>Affidabilità {{ answer.confidence_level }}:</strong> {{ answer.confidence_reason }}. Soglie del punteggio: alta da {{ thresholds.alta }}, media da {{ thresholds.media }}.</p>
+        <p><strong>Controllo dei passi superato:</strong> tasti, numeri, codici e messaggi di ogni passo compaiono nei frammenti che il passo cita, e nessun passo indica di fare ciò che quei frammenti vietano.</p>
+        {% if grounding_notes %}
+          <p class="grounding-label">Avvisi di somiglianza (non bloccanti):</p>
+          <ul class="grounding-notes">
+            {% for label, note in grounding_notes %}<li>{{ label }}: {{ note }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      {% endif %}
+      <p class="grounding-label">Frammenti recuperati, con il punteggio del reranker:</p>
+      <ul>
+        {% for chunk, score in why_panel %}
+          <li>
+            <p class="why-meta">{{ chunk.document }} · {% if chunk.page_link %}<a class="page-link" href="{{ chunk.page_link }}" target="_blank" rel="noopener" data-title="{{ chunk.document }} · p.{{ chunk.page_start }}{% if chunk.page_end != chunk.page_start %}-{{ chunk.page_end }}{% endif %}" data-section="{{ chunk.section_title }}">p.{{ chunk.page_start }}{% if chunk.page_end != chunk.page_start %}-{{ chunk.page_end }}{% endif %}</a>{% else %}p.{{ chunk.page_start }}{% endif %} · {{ chunk.section_title }} · punteggio {{ "%.2f"|format(score) }}</p>
+            <p class="why-text">{{ chunk.text }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  {% if answer.timing %}
+    <button type="button" class="timing-icon" x-on:click="
+      showTiming = !showTiming;
+      clearTimeout(timingTimeout);
+      if (showTiming) { timingTimeout = setTimeout(() => showTiming = false, 30000); }
+    " title="Tempi di risposta">i</button>
+
+    <div class="timing-popover" x-show="showTiming" x-cloak>
+      <dl>
+        <dt>retrieval</dt><dd>{{ "%.2f"|format(answer.timing.retrieval_seconds) }}s</dd>
+        {% if answer.timing.rerank_seconds is not none %}
+          <dt>rerank</dt><dd>{{ "%.2f"|format(answer.timing.rerank_seconds) }}s</dd>
+        {% endif %}
+        {% if answer.timing.generation_ttft_seconds is not none %}
+          <dt>ttft</dt><dd>{{ "%.2f"|format(answer.timing.generation_ttft_seconds) }}s</dd>
+        {% endif %}
+        {% if answer.timing.generation_seconds is not none %}
+          <dt>generazione</dt><dd>{{ "%.2f"|format(answer.timing.generation_seconds) }}s</dd>
+        {% endif %}
+        <dt>totale</dt><dd>{{ "%.2f"|format(answer.timing.e2e_seconds) }}s</dd>
+      </dl>
+    </div>
+  {% endif %}
+</div>

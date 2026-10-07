@@ -1,0 +1,85 @@
+# Stack completo: Ollama + app. Primo avvio: scarica i due modelli necessari, indicizza il manuale e
+# precarica i modelli (alcuni minuti); i successivi ripartono in pochi secondi.
+#
+#   docker compose up                                                        # CPU
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up        # GPU NVIDIA
+#
+# Modelli Ollama scaricati (solo questi): OLLAMA_MODEL (default gemma4:e4b, generazione) e
+# OLLAMA_VISION_MODEL (qwen3-vl:4b, solo per l'ingestione delle sequenze di tasti).
+# I pesi di embedder e reranker (Hugging Face) stanno nel volume hf_cache; dopo il primo avvio
+# si può impostare HF_HUB_OFFLINE=1 nel .env.
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    # Nessuna porta pubblicata: l'app lo raggiunge sulla rete interna (11434 è già usata dall'Ollama
+    # di Windows, se installato).
+    environment:
+      # Visione e generazione non stanno insieme in 8 GB di VRAM: uno alla volta.
+      - OLLAMA_MAX_LOADED_MODELS=1
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Scarica i modelli necessari (salta quelli già presenti, anche senza rete) e termina.
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - PULL_MODELS=${OLLAMA_MODEL:-gemma4:e4b} ${OLLAMA_VISION_MODEL:-qwen3-vl:4b}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        for m in $$PULL_MODELS; do
+          if ollama list | awk 'NR>1 {print $$1}' | grep -qx "$$m"; then
+            echo "già presente: $$m"
+          else
+            echo "scarico: $$m"
+            ollama pull "$$m"
+          fi
+        done
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-gemma4:e4b}
+      - OLLAMA_VISION_MODEL=${OLLAMA_VISION_MODEL:-qwen3-vl:4b}
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0}
+      # Il .env locale può avere i percorsi di Tesseract e poppler di Windows: nel container sono nel PATH.
+      # `environment` prevale su `env_file`; il valore vuoto equivale a «non impostato» (vedi ocr.py).
+      - TESSERACT_CMD=
+      - POPPLER_PATH=
+    volumes:
+      # Dati generati (Chroma, BM25, SQLite, immagini): il volume si inizializza con il contenuto
+      # dell'immagine (il manuale PDF) e poi conserva gli indici tra un avvio e l'altro.
+      - rag_data:/app/app/data
+      - hf_cache:/models/hf
+      - app_logs:/app/logs
+    depends_on:
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+  rag_data:
+  hf_cache:
+  app_logs:

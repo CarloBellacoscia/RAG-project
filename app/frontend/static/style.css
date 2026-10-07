@@ -1,0 +1,767 @@
+[x-cloak] { display: none !important; }
+
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --user-bubble: #4f6bfe;
+  --user-bubble-text: #ffffff;
+  --assistant-bubble: #ffffff;
+  --text: #1f2430;
+  --muted: #6b7280;
+  --border: #e3e6ee;
+  --accent: #4f6bfe;
+  --amber-bg: #fff3cd;
+  --amber-border: #ffe08a;
+  --amber-text: #7a5b00;
+  --radius: 16px;
+  --shadow: 0 2px 10px rgba(20, 25, 40, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 110%; }
+
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  padding: 1.1rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+header h1 {
+  font-size: 1.15rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  width: 75vw;
+  max-width: 2000px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 6.5rem);
+}
+
+#chat-log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+}
+
+/* --- Bubble chat: domanda a destra, risposta a sinistra --- */
+
+.bubble {
+  max-width: 78%;
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: rise 0.18s ease-out;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bubble p { margin: 0.2rem 0; }
+
+.bubble.user {
+  align-self: flex-end;
+  background: var(--user-bubble);
+  color: var(--user-bubble-text);
+  border-bottom-right-radius: 4px;
+}
+
+.bubble.assistant {
+  background: var(--assistant-bubble);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-row .bubble.assistant {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+
+/* --- Riga messaggio assistente: bubble + icona tempi --- */
+
+.msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.msg-row.assistant-row {
+  align-self: flex-start;
+  max-width: 82%;
+  position: relative;
+}
+
+.timing-icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.78rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.timing-icon:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.timing-popover {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+  z-index: 5;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  box-shadow: var(--shadow);
+  min-width: 170px;
+}
+
+.timing-popover dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.15rem 0.6rem;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.timing-popover dt::after {
+  content: ":";
+}
+
+.timing-popover dd {
+  margin: 0;
+  text-align: right;
+  color: var(--text);
+}
+
+/* --- Indicatore di caricamento --- */
+
+/* Bolla provvisoria della risposta: puntini di attesa, poi (dall'evento `sources`) le pagine trovate. */
+.loading-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.2rem;
+}
+
+.loading-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: bounce 1.1s infinite ease-in-out;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+.pending-sources:empty {
+  display: none;
+}
+
+/* Le fonti che si stanno leggendo, mentre la risposta non c'è ancora: grigie e piccole, senza link. I riferimenti
+   cliccabili compaiono solo con la risposta, per le fonti davvero usate. */
+.pending-sources,
+.pending-sources * {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: normal;
+}
+
+.pending-sources .preview-label {
+  margin: 0 0 0.25rem;
+}
+
+.pending-sources .preview-sources {
+  margin: 0 0 0.3rem;
+  padding-left: 1.1rem;
+}
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* --- Contenuto risposta --- */
+
+.answer-intro,
+.answer-outro {
+  margin: 0.4rem 0;
+}
+
+.answer-single {
+  margin: 0.6rem 0;
+}
+
+.answer-single p {
+  margin: 0;
+}
+
+/* Riferimento alla fonte di un blocco della risposta, [documento · p.N · "sezione"]:
+   apre il PDF alla pagina. Il titolo di sezione è accorciato; completo nel tooltip. */
+.cite-chip {
+  display: inline;
+  margin-left: 0.3rem;
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  background: #eef0f7;
+  color: var(--accent);
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.cite-chip:hover {
+  background: #e2e5f2;
+}
+
+.answer-paragraph {
+  margin: 0.4rem 0;
+}
+
+.sources-list {
+  margin-top: 0.7rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sources-list ul {
+  margin: 0.2rem 0 0 1.1rem;
+  padding: 0;
+}
+
+.sources-list a {
+  color: var(--muted);
+}
+
+.sources-label {
+  margin: 0;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.grounding-notes {
+  color: var(--amber-text);
+}
+
+/* Menzione "fig.N" nel testo di uno step: solo tooltip informativo (mai un
+   link cliccabile, per non confondersi col numero del passo che invece
+   porta alla pagina della citazione). */
+.fig-hover {
+  border-bottom: 1px dotted var(--muted);
+  cursor: help;
+}
+
+/* Passi numerati di una procedura, ognuno con il suo riferimento alla fonte.
+   I numeri sono quelli nativi dell'<ol>. */
+.plain-steps {
+  margin: 0.4rem 0 0.4rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.plain-steps li {
+  padding-left: 0.2rem;
+}
+
+/* Avvertenze di conformità (ambra), sopra i passi: vanno lette prima di eseguire. */
+.compliance-notes {
+  background: var(--amber-bg);
+  color: var(--amber-text);
+  border: 1px solid var(--amber-border);
+  border-radius: 12px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+  margin: 0.3rem 0 0.6rem;
+}
+
+.compliance-notes ul {
+  margin: 0.2rem 0 0 1.1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.compliance-label {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Nota del sistema sulla domanda (es. codice errore assente dal manuale). */
+.query-note {
+  background: #f1f3f8;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+  margin: 0.3rem 0 0.6rem;
+}
+
+/* Livello di affidabilità della risposta, accanto ai pulsanti. */
+.confidence {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.confidence-alta {
+  background: #e7f6ec;
+  border-color: #b7e3c4;
+  color: #1d6b35;
+}
+
+.confidence-media {
+  background: #f1f3f8;
+}
+
+.confidence-bassa {
+  background: #fdecec;
+  border-color: #f5c2c2;
+  color: #9b2c2c;
+}
+
+.grounding-label {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.7rem;
+}
+
+.images figure {
+  margin: 0;
+  width: 260px;
+}
+
+.images img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  cursor: zoom-in;
+  transition: transform 0.12s ease;
+}
+
+.images img:hover {
+  transform: scale(1.02);
+}
+
+.images figcaption {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+
+/* Riferimento al manuale (documento e pagina) accanto alla didascalia:
+   sempre presente, ma tipograficamente subordinato al testo. */
+.images figcaption .img-ref {
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+/* Link «Vedi nella pagina»: apre il pannello della pagina con l'immagine evidenziata da un riquadro. */
+.images figcaption .img-locate {
+  white-space: nowrap;
+  margin-left: 0.4rem;
+}
+
+/* --- Lightbox: figura espansa a schermo intero al click --- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 2rem;
+  background: rgba(15, 18, 28, 0.85);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 100;
+  cursor: zoom-out;
+}
+
+.lightbox.open {
+  visibility: visible;
+  opacity: 1;
+}
+
+.lightbox img {
+  max-width: min(90vw, 900px);
+  max-height: 78vh;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox p {
+  color: #fff;
+  font-size: 0.9rem;
+  max-width: 700px;
+  text-align: center;
+  margin: 0;
+  white-space: pre-line;
+}
+
+.answer-controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.pill {
+  font-size: 0.8rem;
+  cursor: pointer;
+  background: #f1f3fa;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  color: var(--text);
+  transition: background 0.15s ease;
+}
+
+.pill:hover {
+  background: #e5e9f7;
+}
+
+.sources-label .pill {
+  font-size: 0.7rem;
+  font-weight: 400;
+  padding: 0.1rem 0.5rem;
+  line-height: 1.3;
+}
+
+.why-panel {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.85rem;
+}
+
+.why-panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.why-panel li {
+  background: #fafbff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.5rem 0.7rem;
+}
+
+.why-meta {
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+  font-size: 0.78rem;
+}
+
+.why-text {
+  margin-top: 0;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+.fallback {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  color: var(--amber-text);
+}
+
+.fallback-label {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+/* Opzioni della domanda di chiarimento: ognuna invia la domanda corrispondente. */
+.clarify-options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.clarify-option {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.clarify-option:hover {
+  background: #eef0f7;
+}
+
+.welcome .welcome-title {
+  font-size: 1.35rem;
+  line-height: 1.3;
+  margin-bottom: 0.6rem;
+}
+
+/* Le domande d'esempio del messaggio di benvenuto stanno in riga. */
+.welcome .clarify-options {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+/* --- Form domanda --- */
+
+#question-form {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+#question-form input {
+  flex: 1;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.95rem;
+}
+
+#question-form input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#question-form button {
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+#question-form button:hover {
+  opacity: 0.9;
+}
+
+#question-form input:disabled,
+#question-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* --- Pagina del manuale a destra (si apre dai riferimenti [documento · p.N · "sezione"]) --- */
+
+body.viewer-open .layout {
+  width: 94vw;
+  max-width: 2400px;
+}
+
+body.viewer-open main {
+  flex: 1 1 52%;
+}
+
+.page-viewer {
+  flex: 1 1 46%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 1rem;
+  height: calc(100vh - 6.5rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.page-viewer[hidden],
+.page-viewer-body img[hidden] {
+  display: none;
+}
+
+.page-viewer-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-viewer-titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+}
+
+.page-viewer-titles strong,
+.page-viewer-titles span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-viewer-titles span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.page-viewer-open {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+}
+
+.page-viewer-open:hover {
+  background: #eef0f7;
+}
+
+.page-viewer-close {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.page-viewer-close:hover {
+  background: #eef0f7;
+  color: var(--text);
+}
+
+.page-viewer-body {
+  flex: 1;
+  overflow: auto;
+  background: #f3f4f8;
+  padding: 0.6rem;
+}
+
+.page-viewer-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  box-shadow: 0 1px 6px rgba(20, 25, 40, 0.18);
+}
+
+#page-viewer-status {
+  margin: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+#page-viewer-status:empty {
+  display: none;
+}
+
+.page-link-active {
+  background: #dfe4fb;
+  outline: 1px solid var(--accent);
+}
+
+@media (max-width: 780px) {
+  .layout,
+  body.viewer-open .layout {
+    width: 100%;
+    flex-direction: column;
+  }
+  .msg-row.assistant-row {
+    max-width: 92%;
+  }
+  main {
+    height: auto;
+  }
+}
+
+/* Sotto i 1100 px chat e pagina non ci stanno affiancate: la pagina si sovrappone al testo, con la X per tornare alla conversazione. */
+@media (max-width: 1100px) {
+  .page-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    height: auto;
+    border-radius: 0;
+  }
+  .page-viewer-body img {
+    display: block;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+}

@@ -1,0 +1,21 @@
+.git
+.gitignore
+.venv
+.env
+.claude
+.pytest_cache
+.ruff_cache
+**/__pycache__
+*.pyc
+
+# Output e dati generati: l'immagine contiene codice e manuale, non gli indici (si costruiscono all'avvio)
+out
+logs
+eval/results
+eval/.index
+app/data/chroma
+app/data/images
+app/data/models
+app/data/*.db
+app/data/*.pkl
+app/data/rejected_key_sequences.jsonl

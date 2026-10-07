@@ -1,0 +1,23 @@
+out/
+logs/
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# Artefatti generati dalla pipeline di ingestion (non i PDF sorgente in app/data/)
+app/data/chroma/
+app/data/models/
+app/data/*.db
+app/data/*.pkl
+app/data/rejected_key_sequences.jsonl
+app/data/images/
+
+# Indice costruito da scripts/evaluate.py (anche i risultati in eval/results/ sono locali, vedi sotto)
+eval/.index/
+
+# Configurazione locale degli IDE
+.idea/
+.vscode/
+# Risultati delle valutazioni: locali, non versionati (i riferimenti sono nei documenti di stato)
+eval/results/

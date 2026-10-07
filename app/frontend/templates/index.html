@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistente manuali registratore di cassa</title>
+  <link rel="stylesheet" href="/static/style.css?v={{ asset_version }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Assistente manuali registratore di cassa</h1>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div id="chat-log">
+        <div class="msg-row assistant-row">
+          <div class="bubble assistant welcome">
+            <p class="welcome-title"><strong>Ciao! Sono l'assistente del manuale del registratore di cassa  PRINT! F.</strong></p>
+            <br>
+            <p>Sono qui per aiutarti a chiarire qualsiasi dubbio su procedure da seguire, errori mostrati sul display o termini del glossario che non conosci.
+            </p>
+            <p>
+            Per le procedure ti guiderò passo per passo, mentre per errori e termini specifici ti fornirò la spiegazione riportata nel manuale. 
+            </p>
+            <p>
+            Ogni risposta riporterà le pagine di riferimento e, quando disponibili, le immagini presenti.
+            </p>
+            <br>
+            <p>Se vuoi possiamo iniziare provando con una di queste domande:</p>
+            <div class="clarify-options">
+              <button type="button" class="clarify-option" data-question="Come si cambia il rotolo della carta?">Come si cambia il rotolo della carta?</button>
+              <button type="button" class="clarify-option" data-question="Cos'è il fondo cassa?">Cos'è il fondo cassa?</button>
+              <button type="button" class="clarify-option" data-question="Cosa significa l'errore E60?">Cosa significa l'errore E60?</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Senza JavaScript il form invia a /chat; con JavaScript lo script usa /chat/stream. -->
+      <form id="question-form" action="/chat" method="post">
+        <input id="question-input" type="text" name="question" placeholder="Fai una domanda sul manuale..." required autocomplete="off">
+        <button id="question-submit" type="submit">Chiedi</button>
+      </form>
+    </main>
+
+    <!-- Pagina del manuale: si apre da un riferimento [documento · p.N · "sezione"] e si chiude con la X. -->
+    <aside id="page-viewer" class="page-viewer" aria-label="Pagina del manuale" hidden>
+      <div class="page-viewer-header">
+        <div class="page-viewer-titles">
+          <strong id="page-viewer-title"></strong>
+          <span id="page-viewer-section"></span>
+        </div>
+        <a id="page-viewer-open" class="page-viewer-open" href="#" target="_blank" rel="noopener" title="Apri il PDF completo a questa pagina">PDF ↗</a>
+        <button type="button" id="page-viewer-close" class="page-viewer-close" aria-label="Chiudi la pagina del manuale" title="Chiudi">×</button>
+      </div>
+      <div class="page-viewer-body">
+        <p id="page-viewer-status" role="status" aria-live="polite"></p>
+        <img id="page-viewer-img" alt="" hidden>
+      </div>
+    </aside>
+  </div>
+
+  <div id="lightbox" class="lightbox">
+    <img id="lightbox-img" src="" alt="">
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <script>
+    // Mostra subito la domanda dell'utente: /chat restituisce solo la parte dell'assistente.
+    const chatLog = document.getElementById('chat-log');
+
+    // Scroll automatico solo se l'utente non si è allontanato dal fondo.
+    let userScrolledUp = false;
+    const SCROLL_BOTTOM_THRESHOLD = 80;
+
+    function isNearBottom() {
+      return chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < SCROLL_BOTTOM_THRESHOLD;
+    }
+
+    chatLog.addEventListener('scroll', () => {
+      userScrolledUp = !isNearBottom();
+    });
+
+    function scrollToBottomIfAllowed() {
+      if (!userScrolledUp) {
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+    }
+
+    function appendUserBubble(question) {
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble user';
+      const p = document.createElement('p');
+      p.textContent = question;
+      bubble.appendChild(p);
+      chatLog.appendChild(bubble);
+      // Inviare una domanda forza lo scroll e azzera lo stato.
+      userScrolledUp = false;
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    // Le opzioni di chiarimento inviano la scelta come nuova domanda, con lo stesso form.
+    chatLog.addEventListener('click', (evt) => {
+      const option = evt.target.closest('.clarify-option');
+      if (!option) return;
+      document.getElementById('question-input').value = option.dataset.question;
+      document.getElementById('question-form').requestSubmit();
+    });
+
+    // Invio a due fasi (SSE da POST /chat/stream): `sources` mostra le pagine scelte in una bolla provvisoria,
+    // `answer` la sostituisce con la risposta già validata. Il testo non arriva a token: il JSON grezzo del modello
+    // può contenere contenuto poi scartato.
+    const questionForm = document.getElementById('question-form');
+    const questionInput = document.getElementById('question-input');
+    const questionSubmit = document.getElementById('question-submit');
+
+    function setBusy(busy) {
+      questionInput.disabled = busy;
+      questionSubmit.disabled = busy;
+      if (!busy) questionInput.focus();  // si può scrivere subito la domanda successiva
+    }
+
+    function createPendingBubble() {
+      const row = document.createElement('div');
+      row.className = 'msg-row assistant-row pending';
+      row.innerHTML =
+        '<div class="bubble assistant qa"><div class="pending-sources"></div>' +
+        '<div class="loading-dots" role="status" aria-label="Risposta in preparazione"><span></span><span></span><span></span></div></div>';
+      chatLog.appendChild(row);
+      scrollToBottomIfAllowed();
+      return row;
+    }
+
+    function showMessage(pending, text) {
+      pending.querySelector('.bubble').innerHTML = '';
+      const p = document.createElement('p');
+      p.className = 'query-note';
+      p.textContent = text;
+      pending.querySelector('.bubble').appendChild(p);
+      pending.classList.remove('pending');
+    }
+
+    // Legge gli eventi `event: nome` / `data: json` separati da una riga vuota.
+    async function readEvents(body, onEvent) {
+      const reader = body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+        let end;
+        while ((end = buffer.indexOf('\n\n')) !== -1) {
+          const raw = buffer.slice(0, end);
+          buffer = buffer.slice(end + 2);
+          let name = 'message';
+          let data = '';
+          raw.split('\n').forEach((line) => {
+            if (line.startsWith('event:')) name = line.slice(6).trim();
+            else if (line.startsWith('data:')) data += line.slice(5).trim();
+          });
+          if (data) onEvent(name, JSON.parse(data));
+        }
+        if (done) return;
+      }
+    }
+
+    questionForm.addEventListener('submit', async (evt) => {
+      evt.preventDefault();
+      const question = questionInput.value.trim();
+      if (!question) return;
+
+      appendUserBubble(question);
+      questionForm.reset();
+      setBusy(true);
+      const pending = createPendingBubble();
+      let answered = false;
+
+      try {
+        const response = await fetch('/chat/stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ question }),
+        });
+        if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+        await readEvents(response.body, (name, data) => {
+          if (name === 'sources') {
+            pending.querySelector('.pending-sources').innerHTML = data.html;
+          } else if (name === 'answer') {
+            answered = true;
+            pending.insertAdjacentHTML('beforebegin', data.html);
+            pending.remove();
+            activateAnswers();
+          } else if (name === 'error') {
+            answered = true;
+            showMessage(pending, data.message);
+          }
+          scrollToBottomIfAllowed();
+        });
+        if (!answered) showMessage(pending, 'La risposta si è interrotta: riprova.');
+      } catch (err) {
+        showMessage(pending, 'Servizio non raggiungibile: riprova tra qualche istante.');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    // Effetto "macchina da scrivere": la risposta arriva completa e validata, il testo si rivela progressivamente.
+    const TYPE_CHARS_PER_TICK = 3;
+    const TYPE_INTERVAL_MS = 12;
+    const TYPE_TARGET_MS = 2500;
+
+    // Rivela `el` un carattere alla volta clonandone la struttura e riempiendola di testo, per non distruggere i tag
+    // annidati (gli span di hover). Ritorna una Promise risolta a fine rivelazione.
+    function typewriterReveal(el, charsPerTick = TYPE_CHARS_PER_TICK) {
+      const template = document.createElement('div');
+      template.innerHTML = el.innerHTML;
+      el.innerHTML = '';
+
+      const ops = [];
+      function walk(sourceNode, parentGetter) {
+        if (sourceNode.nodeType === Node.TEXT_NODE) {
+          for (const ch of sourceNode.textContent) {
+            ops.push({ type: 'char', ch, parentGetter });
+          }
+        } else if (sourceNode.nodeType === Node.ELEMENT_NODE) {
+          const clone = sourceNode.cloneNode(false);
+          ops.push({ type: 'open', clone, parentGetter });
+          const childGetter = () => clone;
+          sourceNode.childNodes.forEach((child) => walk(child, childGetter));
+        }
+      }
+      template.childNodes.forEach((child) => walk(child, () => el));
+
+      let i = 0;
+      let textNode = null;
+      let textNodeParent = null;
+
+      return new Promise((resolve) => {
+      const timer = setInterval(() => {
+        for (let k = 0; k < charsPerTick && i < ops.length; k += 1, i += 1) {
+          const op = ops[i];
+          const parent = op.parentGetter();
+          if (op.type === 'open') {
+            parent.appendChild(op.clone);
+            textNode = null;
+          } else {
+            if (!textNode || textNodeParent !== parent) {
+              textNode = document.createTextNode('');
+              parent.appendChild(textNode);
+              textNodeParent = parent;
+            }
+            textNode.textContent += op.ch;
+          }
+        }
+        scrollToBottomIfAllowed();
+        if (i >= ops.length) {
+          clearInterval(timer);
+          resolve();
+        }
+      }, TYPE_INTERVAL_MS);
+      });
+    }
+
+    // Dopo una risposta: scroll e rivelazione, un blocco dopo l'altro (introduzione, passi, chiusura), con velocità
+    // crescente con la lunghezza (al massimo `TYPE_TARGET_MS` in tutto). I blocchi in attesa restano nascosti.
+    async function activateAnswers() {
+      scrollToBottomIfAllowed();
+      const pending = [...chatLog.querySelectorAll('.typewriter:not([data-typed])')];
+      pending.forEach((el) => {
+        el.dataset.typed = 'true';
+        el.style.display = 'none';
+      });
+      const total = pending.reduce((sum, el) => sum + el.textContent.length, 0);
+      const charsPerTick = Math.max(TYPE_CHARS_PER_TICK, Math.ceil(total / (TYPE_TARGET_MS / TYPE_INTERVAL_MS)));
+      for (const el of pending) {
+        el.style.display = '';
+        await typewriterReveal(el, charsPerTick);
+      }
+    }
+
+    // Figure espandibili: un solo overlay, aperto per delega dell'evento.
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+
+    function openLightbox(img) {
+      lightboxImg.src = img.src;
+      lightboxCaption.textContent = img.dataset.caption || '';
+      lightbox.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightboxImg.src = '';
+    }
+
+    chatLog.addEventListener('click', (evt) => {
+      const img = evt.target.closest('.images img.expandable');
+      if (img) {
+        openLightbox(img);
+      }
+    });
+
+    lightbox.addEventListener('click', closeLightbox);
+
+    // Pannello della pagina del manuale: un clic su `a.page-link` la mostra qui (immagine del server); Ctrl/Cmd/Maiusc-clic,
+    // clic centrale e browser senza JavaScript aprono il PDF in una nuova scheda.
+    const pageViewer = document.getElementById('page-viewer');
+    const pageViewerImg = document.getElementById('page-viewer-img');
+    const pageViewerStatus = document.getElementById('page-viewer-status');
+    const pageViewerTitle = document.getElementById('page-viewer-title');
+    const pageViewerSection = document.getElementById('page-viewer-section');
+    const pageViewerOpen = document.getElementById('page-viewer-open');
+    let pageViewerLink = null;
+    let pageViewerBox = null;
+
+    function parsePageLink(link) {
+      const url = new URL(link.href, window.location.href);
+      const doc = /^\/api\/documents\/([^/]+)$/.exec(url.pathname);
+      const page = /^#page=(\d+)$/.exec(url.hash);
+      return doc && page ? { docId: decodeURIComponent(doc[1]), page: Number(page[1]), pdfUrl: link.href } : null;
+    }
+
+    function openPageViewer(link, target) {
+      if (pageViewerLink) pageViewerLink.classList.remove('page-link-active');
+      pageViewerLink = link;
+      link.classList.add('page-link-active');
+
+      pageViewerTitle.textContent = link.dataset.title || `Pagina ${target.page} del PDF`;
+      pageViewerSection.textContent = link.dataset.section || '';
+      pageViewerOpen.href = target.pdfUrl;
+
+      // Un solo elemento immagine: un nuovo `src` annulla il caricamento precedente.
+      pageViewerImg.hidden = true;
+      pageViewerStatus.textContent = 'Caricamento della pagina…';
+      pageViewerImg.alt = `${pageViewerTitle.textContent} — ${pageViewerSection.textContent}`;
+      // `data-box` (x0,y0,x1,y1 in punti PDF): il server disegna il riquadro sull'immagine.
+      pageViewerBox = parseBox(link.dataset.box);
+      const query = pageViewerBox ? `?box=${pageViewerBox.join(',')}` : '';
+      pageViewerImg.src = `/api/documents/${encodeURIComponent(target.docId)}/pages/${target.page}${query}`;
+
+      pageViewer.hidden = false;
+      document.body.classList.add('viewer-open');
+      pageViewer.querySelector('.page-viewer-body').scrollTop = 0;
+    }
+
+    function parseBox(raw) {
+      const parts = (raw || '').split(',').map(Number);
+      return parts.length === 4 && parts.every(Number.isFinite) ? parts : null;
+    }
+
+    // Porta il riquadro in vista: l'immagine della pagina è resa a 130 dpi (punti PDF * 130/72).
+    function scrollToBox() {
+      if (!pageViewerBox || !pageViewerImg.naturalWidth) return;
+      const scale = (130 / 72) * (pageViewerImg.clientWidth / pageViewerImg.naturalWidth);
+      const body = pageViewer.querySelector('.page-viewer-body');
+      body.scrollTop = Math.max(0, pageViewerBox[1] * scale - body.clientHeight / 4);
+    }
+
+    function closePageViewer() {
+      if (pageViewerLink) pageViewerLink.classList.remove('page-link-active');
+      pageViewerLink = null;
+      pageViewerBox = null;
+      pageViewer.hidden = true;
+      document.body.classList.remove('viewer-open');
+      pageViewerImg.removeAttribute('src');
+      pageViewerImg.hidden = true;
+    }
+
+    pageViewerImg.addEventListener('load', () => {
+      pageViewerStatus.textContent = '';
+      pageViewerImg.hidden = false;
+      scrollToBox();
+    });
+
+    pageViewerImg.addEventListener('error', () => {
+      if (!pageViewerImg.getAttribute('src')) return;  // chiusura del pannello, non un errore
+      pageViewerStatus.textContent = 'Pagina non disponibile: apri il PDF con il pulsante in alto.';
+    });
+
+    document.addEventListener('click', (evt) => {
+      const link = evt.target.closest('a.page-link');
+      if (!link || evt.defaultPrevented || evt.button !== 0 || evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) {
+        return;
+      }
+      const target = parsePageLink(link);
+      if (!target) return;
+      evt.preventDefault();
+      openPageViewer(link, target);
+    });
+
+    document.getElementById('page-viewer-close').addEventListener('click', closePageViewer);
+
+    document.addEventListener('keydown', (evt) => {
+      if (evt.key === 'Escape' && !pageViewer.hidden) closePageViewer();
+    });
+  </script>
+</body>
+</html>

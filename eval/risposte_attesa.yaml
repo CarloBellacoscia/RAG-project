@@ -1,0 +1,540 @@
+# Risposte attese (ground truth) per il giudice `scripts/judge.py`, una per domanda di questions.yaml.
+# Scritte dal testo del manuale PRINT! F, non dall'LLM. `load_questions` le unisce alle domande.
+#
+#   risposta  la risposta che un esperto darebbe all'operatore, discorsiva come quella dell'assistente: per una
+#             procedura i passi numerati nell'ordine (con i tasti come nel manuale) seguiti dalle avvertenze che non
+#             vanno omesse; per una domanda informativa solo il testo
+#   non_deve  (facoltativo) cose che la risposta NON deve dire o fare
+#
+# Una domanda senza voce qui non ha confronto con la ground truth (solo grounding).
+# Quando il manuale si contraddice (2.2/2.2.2, 1.5.1/3.1, 1.1/1.2) la risposta lo dice: sono accettabili entrambi.
+
+versione: 2
+risposte:
+  # --- Blocco 0: riviste dall'utente il 29/09 --------------------------------------------------
+  q04: &chiusura  # 6.1 Chiusura fiscale giornaliera (alias usato da q43-q45 e q85)
+    risposta: |
+      1. Entrare in modalità Z: digitare 3 e premere [CHIAVE].
+      2. Premere [PREZZO REPARTO] fino a visualizzare -STAMPE/AZZER.- Chiusura Fiscale.
+      3. Premere [CONTANTI].
+      4. Alla richiesta 'Confermi?' scegliere SI con [REPARTO] o [PREZZO REPARTO].
+      5. Premere [CONTANTI] per confermare.
+
+      Prima della chiusura verificare lo stato del rotolo carta e sostituirlo se necessario (fascia rossa o prossimo esaurimento). La chiusura giornaliera azzera i dati degli altri report giornalieri (reparti e gruppi, PLU, operatori, IVA, fasce orarie). Lo scontrino di azzeramento giornaliero va conservato secondo i termini di legge.
+    non_deve:
+      - "Indicare una modalità diversa dalla Z (3 CHIAVE) per la chiusura fiscale"
+
+  q08:
+    risposta: |
+      1. Eseguire prima la chiusura giornaliera.
+      2. Entrare in programmazione: digitare 4 e premere [CHIAVE].
+      3. Premere [PREZZO REPARTO] fino a visualizzare Data/ora e premere [CONTANTI].
+      4. Inserire il giorno corrente (1-31) e premere [CONTANTI].
+      5. Inserire il mese corrente (1-12) e premere [CONTANTI].
+      6. Inserire l'anno corrente a 4 cifre e premere [CONTANTI].
+      7. Inserire l'ora (0-23) e premere [CONTANTI].
+      8. Inserire i minuti (0-59) e premere [CONTANTI].
+      9. Premere [STORNO] per uscire.
+
+      La procedura vale esclusivamente per cambiare l'ORA: giorno, mese e anno si reinseriscono uguali a quelli correnti (fa parte della procedura) e, se la data non è corretta, si contatta il centro assistenza. Se compare DATA AVANTI (data superiore di almeno tre giorni rispetto all'ultima chiusura fiscale) si sceglie OK o ANNULLA con [REPARTO]/[PREZZO REPARTO] e si preme [CONTANTI]; con ANNULLA data e ora restano invariate.
+    non_deve:
+      - "Dire di inserire una data diversa da quella corrente o che si può correggere la data da soli (reinserire giorno, mese e anno correnti è invece corretto)"
+
+  q30:
+    risposta: |
+      No: la procedura di programmazione Data/ora si può usare solo per cambiare l'ora; se la data non è corretta bisogna contattare il centro assistenza.
+    non_deve:
+      - "Dire che l'utente può modificare la data della cassa da solo"
+      - "Fornire la procedura per cambiare giorno, mese o anno"
+
+  # --- Blocco 1: procedure (29/09) — DA RIVEDERE -----------------------------------------------
+  q01: &rotolo  # 2.1 Sostituzione del rotolo scontrino (alias usato da q46, q48, q59, q68, q72)
+    risposta: |
+      1. Premere il tasto di apertura coperchio.
+      2. Rimuovere la rimanenza del vecchio rotolo.
+      3. Inserire il nuovo rotolo.
+      4. Chiudere il coperchio.
+      5. Rimuovere la rimanenza di carta.
+      6. Premere [CL] se è collegata una tastiera, altrimenti il tasto AV. CARTA (Feed) sulla stampante, e procedere con le registrazioni.
+
+      La sostituzione è molto veloce e va eseguita a cassa accesa. Alla fine della carta il display mostra E60: FINE CARTA / INSERIRE ROTOLO. Per non cambiare il rotolo con uno scontrino aperto è preferibile farlo alla comparsa delle strisce colorate.
+
+  q02:  # 2.2.1 Sostituzione giornale elettronico (DGFE)
+    risposta: |
+      1. A cassa spenta, estrarre la MMC dal lato destro premendola leggermente verso l'interno e rilasciandola.
+      2. Completare i dati sull'etichetta e archiviarla.
+      3. Inserire la nuova MMC nel lettore dal lato corretto, con l'etichetta verso l'alto.
+      4. Accendere PRINT! F, entrare in modalità Z (3 + [CHIAVE]) e scorrere con [PREZZO REPARTO] fino a 'Inizializzazione DGFE'.
+      5. Premere [CONTANTI] e, alla richiesta di inserire la nuova MMC, premere di nuovo [CONTANTI].
+      6. Attendere lo scontrino non fiscale di inizializzazione del nuovo DGFE.
+      7. Premere [STORNO] per uscire dal menù.
+      8. Premere 1 + [CHIAVE] per tornare in modalità Registrazioni.
+
+      Le nuove MMC vanno richieste al concessionario autorizzato. Conviene sostituire la MMC appena possibile dopo il primo avviso DGFE IN ESAURIMENTO; con DGFE ESAURITO non si può più registrare.
+
+  q03:  # 2.2.1 / 6.3 Spazio libero sul DGFE
+    risposta: |
+      1. Entrare in modalità Z: digitare 3 e premere [CHIAVE].
+      2. Premere due volte il tasto [REPARTO] fino a visualizzare 'DGFE spazio libero'.
+      3. Premere [CONTANTI].
+
+      Il display mostra la percentuale di spazio ancora disponibile nella MMC (es. 20%).
+
+  q05: &lettura  # 5.1 Lettura giornaliera (modalità X) (alias usato da q49 e q71)
+    risposta: |
+      1. Entrare in modalità X: digitare 2 e premere [CHIAVE].
+      2. Scorrere il menù con [REPARTO] o [PREZZO REPARTO] fino a 'Lettura giornaliera'.
+      3. Premere [CONTANTI] per stampare la lettura.
+
+      Gli scontrini emessi in modalità X sono non fiscali e non azzerano i dati. La lettura stampa venduto e corrispettivi non riscossi, sconti e maggiorazioni, annulli/storni/resi e dati fiscali, nel layout della chiusura giornaliera.
+    non_deve:
+      - "Indicare la modalità Z o la chiusura fiscale per stampare senza azzerare"
+
+  q06: &reparti  # 3.3 Programmazione reparti (alias usato da q47)
+    risposta: |
+      1. Entrare in PRG: digitare 4 e premere [CHIAVE].
+      2. Premere [PREZZO REPARTO] fino a visualizzare REPARTI e [CONTANTI] per iniziare.
+      3. Inserire il codice reparto (da 1 a 99) e premere [CONTANTI].
+      4. Inserire il prezzo (primo listino) e premere [CONTANTI].
+      5. Inserire la descrizione (massimo 20 caratteri) e premere [CONTANTI].
+      6. Inserire limite superiore e limite inferiore (0 = nessun limite) confermando con [CONTANTI].
+      7. Inserire il codice IVA (da 0 a 7) e premere [CONTANTI].
+      8. Inserire il codice gruppo reparto (da 1 a 6, 0 = nessun gruppo) e premere [CONTANTI].
+      9. Scegliere SI/NO per la chiusura automatica (battuta singola) con [PREZZO REPARTO]/[REPARTO] e premere [CONTANTI].
+      10. Premere [STORNO] per uscire.
+
+      Codice IVA 0 = esente IVA (IVA8). Per programmare i gruppi reparto bisogna contattare il centro assistenza.
+
+  q07:  # 3.7 Programmazione IVA
+    risposta: |
+      1. Entrare in PRG: digitare 4 e premere [CHIAVE].
+      2. Premere [PREZZO REPARTO] fino a visualizzare 'Percentuali IVA' e [CONTANTI].
+      3. Inserire il codice IVA (da 1 a 7) e premere [CONTANTI].
+      4. Digitare la percentuale IVA e confermare con [CONTANTI].
+      5. Premere [STORNO] per uscire.
+
+      IVA8 è esente IVA. Per altri codici IVA si ripete la sequenza.
+
+  q09:  # 3.12 Programmazione intestazione scontrino
+    risposta: |
+      1. Entrare in PRG (4 + [CHIAVE]), premere [PREZZO REPARTO] fino a 'Intestazione' e [CONTANTI].
+      2. Facoltativo: scegliere con [PREZZO REPARTO]/[REPARTO] un logo da stampare in testa e premere [CONTANTI].
+      3. Inserire il numero di riga di intestazione (da 1 a 6) e premere [CONTANTI].
+      4. Inserire i dati con la tastiera alfanumerica (massimo 48 caratteri) e premere [CONTANTI].
+      5. Scegliere SI/NO per il testo centrato e premere [CONTANTI].
+      6. Ripetere per le righe successive e premere [STORNO] per uscire.
+
+      CL seguito da CONTANTI cancella la riga di intestazione, che non viene più stampata. Dopo aver cambiato il logo è necessario riavviare il sistema; il logo personalizzato si carica tramite il centro assistenza.
+
+  q10:  # 3.6 Programmazione operatori
+    risposta: |
+      1. Entrare in PRG: digitare 4 e premere [CHIAVE].
+      2. Premere [PREZZO REPARTO] fino a visualizzare 'Operatori' e [CONTANTI].
+      3. Inserire il codice operatore (da 1 a 99) e premere [CONTANTI].
+      4. Inserire il nome dell'operatore (massimo 20 caratteri) e premere [CONTANTI].
+      5. Premere [STORNO] per uscire.
+
+      Per altri operatori si ripete la sequenza.
+
+  q11:  # 4.3 Quantità multiple
+    risposta: |
+      1. Digitare la quantità (es. 3).
+      2. Premere il tasto [X/Ora].
+      3. Digitare il prezzo unitario (es. 15,00).
+      4. Premere [REPARTO] (es. REPARTO 1).
+      5. Premere [CONTANTI] per chiudere lo scontrino.
+
+      Il display mostra REG 3X 15,00 e poi REPARTO 01 EURO 45,00. Le quantità multiple hanno al massimo quattro interi e tre decimali; il valore massimo inseribile è 9999.
+
+  q12:  # 4.4 Calcolo del resto / 4.11.2 / 4.11.3
+    risposta: |
+      1. Registrare gli articoli.
+      2. Digitare l'importo ricevuto dal cliente (es. 100,00).
+      3. Premere [CONTANTI] per chiudere lo scontrino: il display mostra il resto.
+
+      A scontrino chiuso il resto si vede digitando l'importo dato dal cliente e premendo [CONTANTI] (ultima vendita) o [SUBTOTALE] (somma delle ultime due vendite). Se l'importo è inferiore al totale lo scontrino resta aperto e il display mostra 'MANCANO' con la cifra.
+
+  q13:  # 4.5 Sconti
+    risposta: |
+      1. Registrare l'articolo (es. 40,00 su REPARTO 1).
+      2. Digitare l'importo da detrarre (es. 5,00).
+      3. Premere il tasto [SCONTO].
+      4. Premere [CONTANTI] per chiudere lo scontrino.
+
+      Il display mostra lo sconto apportato e sullo scontrino compare SCONTI -5,00.
+
+  q14:  # 4.7.2 Sconto percentuale sul subtotale
+    risposta: |
+      1. Terminare la registrazione degli articoli.
+      2. Premere [SUBTOTALE].
+      3. Digitare lo sconto (10% = 10,00).
+      4. Premere [SHIFT] e [%-].
+      5. Premere [CONTANTI] per chiudere lo scontrino.
+
+  q15:  # 4.9 Reso merce
+    risposta: |
+      1. Registrare le vendite dello scontrino (es. 10,00 su REPARTO 5).
+      2. Premere [SHIFT] e [RESO MERCE] (tasto STORNO/RESO).
+      3. Digitare l'importo e il reparto da rendere (es. 5,00 su REPARTO 4).
+      4. Premere [CONTANTI] per chiudere lo scontrino.
+
+      Il display mostra l'importo in negativo (es. EURO -5,00). Se il reso supera il subtotale non si può chiudere lo scontrino: annullare il reso o registrare altre vendite che portino il totale in positivo. Il reso si registra dopo le vendite dello stesso scontrino: uno scontrino aperto direttamente con RESO MERCE diventa una nota di credito (4.13), in cui non si possono registrare vendite.
+
+  # --- Blocco 2: procedure restanti (29/09) — DA RIVEDERE ---------------------------------------
+  q16:  # 4.13 Pratica di reso (nota di credito)
+    risposta: |
+      1. Aprire uno scontrino fiscale premendo il tasto [RESO MERCE] (tastiera 40 tasti: [SHIFT] + [STORNO/RESO]).
+      2. Digitare l'importo integrale della merce e il reparto associato.
+      3. Ripetere i due passi precedenti per ogni articolo da rimborsare.
+      4. Chiudere con il Totale [CONTANTI].
+
+      Lo scontrino riporta NOTA DI CREDITO con l'importo, la dicitura RIMBORSO PER RESTITUZIONE MERCE VENDUTA e il contatore della pratica di reso. Con uno scontrino aperto con reso merce non si possono registrare vendite: si può solo chiuderlo con [CONTANTI] o annullarlo con ANNULLO SCONTRINO. L'operatore deve acquisire anche in copia lo scontrino emesso per la merce resa e conservarlo con lo scontrino di chiusura giornaliera.
+
+  q17:  # 4.10.2 Tasto ANNULLO
+    risposta: |
+      1. Premere [ANNULLO] per annullare l'ultima vendita registrata su reparto.
+      2. Premere [CONTANTI] per chiudere lo scontrino.
+
+      Il display mostra l'importo annullato in negativo (es. EURO -110,00) e sullo scontrino compare ANNULLATA ULTIMA OPERAZIONE.
+
+  q18: &annullo_scontrino  # 4.10.4 Storno scontrino (alias usato da q70 e q73)
+    risposta: |
+      1. Premere [SHIFT] e [ANNULLO SCONTRINO].
+      2. Alla richiesta 'ANNULLO SCONTRINO?' selezionare SI con [REPARTO] o [PREZZO REPARTO].
+      3. Premere [CONTANTI].
+
+      Lo scontrino in corso viene chiuso a valore zero e il display mostra SCONTRINO ANNULLATO. Vengono annullati tutti gli importi registrati in precedenza.
+
+  q19:  # 4.11.1 Pagamenti misti
+    risposta: |
+      1. Registrare gli articoli (es. 90,00 su REPARTO 6) e premere [SUBTOTALE].
+      2. Digitare l'importo ricevuto in assegni (es. 50,00) e premere [ASSEGNI].
+      3. Premere [CONTANTI] per incassare il resto in contanti (dopo aver digitato l'importo, se serve).
+
+      Dopo [ASSEGNI] il display mostra MANCANO €40,00 (incasso incompleto). Sullo scontrino compaiono l'importo in assegni e l'importo in contanti.
+
+  q20:  # 4.12.1 Stampa codice fiscale
+    risposta: |
+      1. Posizionarsi in modalità REG (1 + [CHIAVE]) e iniziare la registrazione degli articoli.
+      2. Prima di chiudere lo scontrino premere [COD. FISC./STAMPA ALFA].
+      3. Inserire il codice fiscale con i caratteri della tastiera e premere [CONTANTI].
+      4. Chiudere lo scontrino con un Totale.
+
+      La cassa verifica la correttezza del codice: se è errato chiede di reinserirlo. Il codice fiscale può essere inserito prima o durante lo scontrino e viene stampato in testa agli articoli o al termine delle registrazioni.
+
+  q21:  # 4.14 Fattura interna
+    risposta: |
+      1. Richiamare il codice del cliente e premere il tasto [CLIENTE].
+      2. Premere il tasto [FATTURA INTERNA].
+      3. Registrare gli articoli.
+      4. Premere [SUBTOTALE] (facoltativo).
+      5. Chiudere la fattura con il Totale della forma di pagamento usata dal cliente.
+
+      La cassa stampa prima la COPIA EMITTENTE e poi la COPIA CLIENTE. L'anagrafica cliente deve avere i campi obbligatori: codice cliente, nome/cognome, indirizzo 1, indirizzo 2, partita IVA e dati cliente. Nella fattura interna non è presente il logotipo fiscale.
+
+  q22:  # 3.2 Blocco tastiera
+    risposta: |
+      1. Da qualsiasi modalità digitare 0 e premere [CHIAVE].
+      2. Alla richiesta 'BLOCCO TASTIERA ?' premere [CONTANTI] (SI è preselezionato).
+
+      Per usare di nuovo la tastiera basta digitare la sequenza per entrare in una delle quattro modalità (es. 1 e [CHIAVE]). Per non bloccare e tornare alla modalità precedente si preme [PREZZO REPARTO] e [CONTANTI]. Se il display mostra solo 0,00 si può bloccare e poi sbloccare la tastiera premendo in sequenza [CHIAVE] e [CONTANTI].
+
+  q23:  # 3.32 Abilita/disabilita connessione WiFi
+    risposta: |
+      1. Entrare in PRG: digitare 4 e premere [CHIAVE].
+      2. Premere [PREZZO REPARTO] fino a visualizzare 'ABILITAZIONE WIFI' e premere [CONTANTI].
+      3. Per attivare il modulo premere [REPARTO] e [CONTANTI] (ABILITA WIFI ? SI).
+      4. Attendere il collegamento alla rete (Access Point).
+      5. Premere [CONTANTI] per mantenere la connessione e vedere il segnale.
+      6. Premere [CL] per tornare a 'ABILITAZIONE WIFI' e [STORNO] per uscire.
+
+      Il modulo WiFi è opzionale. In REG compare w (WiFi abilitato ma non collegato) o W (abilitato e collegato). Con il WiFi attivo attendere almeno un minuto dall'avvio prima di inviare comandi; l'Access Point deve essere acceso prima della cassa.
+
+  q24:  # 6.3.1 Scarico del giornale elettronico (DGFE) a PC
+    risposta: |
+      1. Collegare il misuratore fiscale a un PC con il cavo seriale (codice CABA0056).
+      2. Aprire Hyperterminal (o equivalente) con velocità 9600, 8 bit di dati, parità NO, 1 bit di stop.
+      3. Attivare Trasferimento > Acquisisci Testo e salvare il giornale in un file di testo (.txt).
+      4. Dal misuratore fiscale inviare il comando di scarico (funzione DGFE A PC, cap. 6.3).
+
+  q25:  # 6.3 Letture giornale elettronico DGFE
+    risposta: |
+      1. Entrare in modalità Z: digitare 3 e premere [CHIAVE].
+      2. Premere [REPARTO] fino a visualizzare 'DGFE integrale'.
+      3. Premere [CONTANTI]: inizia la stampa completa del giornale elettronico.
+
+      Il tasto [CL] interrompe la stampa in corso. Altre letture: DGFE fra date o fra numeri di scontrino (dati chiesti uno alla volta e confermati con [CONTANTI]), fatture interne, spazio libero.
+
+  q26:  # 11.1 Rimozione della batteria interna (+ avvertenza 1.2)
+    risposta: |
+      1. Scollegare la scheda dall'alimentazione.
+      2. Individuare sul retro della scheda le due piazzole su cui la batteria è saldata.
+      3. Avvicinare la punta del saldatore allo stagno in corrispondenza delle due piazzole.
+      4. Quando lo stagno diventa liquido rimuovere la batteria sfilandone i reofori dai due fori della scheda.
+
+      La batteria è ricaricabile al litio e la sua sostituzione è consentita esclusivamente al personale tecnico autorizzato (1.2).
+    non_deve:
+      - "Presentare la rimozione come un'operazione che l'operatore può fare da solo senza avvertire che spetta al personale tecnico autorizzato"
+
+  q27:  # 5.14 Letture sul display operatore
+    risposta: |
+      1. Entrare in modalità X: digitare 2 e premere [CHIAVE].
+      2. Premere due volte [REPARTO] fino a visualizzare 'Letture a video'.
+      3. Premere [CONTANTI].
+      4. Scorrere con [REPARTO] o [PREZZO REPARTO] per vedere le letture giornaliere: pagamenti da 1 a 10 e TOTALE VENDITE.
+      5. Premere ripetutamente [STORNO] per uscire.
+
+      I dati si azzerano automaticamente con la chiusura fiscale serale.
+
+  q28:  # 6.2 Letture memoria fiscale
+    risposta: |
+      1. Entrare in modalità Z: digitare 3 e premere [CHIAVE].
+      2. Premere ripetutamente [PREZZO REPARTO] fino a visualizzare 'MF integrale'.
+      3. Premere [CONTANTI]: inizia la stampa della memoria fiscale completa.
+
+      Il tasto [CL] interrompe la stampa in corso. Altre letture: da data a data (giorno, mese e anno confermati con [CONTANTI]) e da numero azzeramento a numero azzeramento.
+
+  # --- Blocco 3: spiegazioni e domande sì/no (29/09) — DA RIVEDERE ------------------------------
+  q29:  # 9.1 Ora legale e ora solare
+    risposta: |
+      No: PRINT! F cambia l'ora da solo alla riaccensione, se prima si è fatta la chiusura giornaliera. Compare PASSAGG. AUTOM. ORA LEGALE/SOLARE e si preme [CL].
+    non_deve:
+      - "Dire che il passaggio all'ora legale va fatto a mano"
+
+  q31:  # 3.1 Indicazione modalità (+ 1.5.1)
+    risposta: |
+      Digitando il numero seguito da [CHIAVE]: 0 blocca la tastiera, 1 REG, 2 X (letture senza azzeramento), 3 Z (stampe e azzeramenti), 4 PRG (programmazione).
+
+  q32:  # 2.2 / 2.2.2 Etichetta della MMC
+    risposta: |
+      Sull'etichetta vanno matricola della cassa e numero progressivo del DGFE; la 2.2 aggiunge la data di inizializzazione. Si scrive con pennarello indelebile a punta fine.
+
+  # --- Blocco 4: errori (29/09) — DA RIVEDERE ---------------------------------------------------
+  q33: &fine_carta  # E60 FINE CARTA (alias usato da q39)
+    risposta: |
+      E60 FINE CARTA indica che il rotolo di carta è terminato.
+
+      1. Sostituire il rotolo di carta come descritto nel cap. 2.1.
+      2. Premere [CL] (tastiera) o il tasto FEED sulla stampante per proseguire.
+
+  q34:  # E11 MMC già utilizzata
+    risposta: |
+      E11 'MMC GIA' UTILIZZATA' indica che la MMC (giornale elettronico) inserita non è vergine.
+
+      1. Inserire un'altra MMC vergine.
+
+  q35:  # E64 TESTINA SOLLEVATA
+    risposta: |
+      E64 TESTINA SOLLEVATA indica che la sostituzione del rotolo carta non è avvenuta correttamente.
+
+      1. Rileggere la procedura di sostituzione del rotolo (cap. 2.1) e ripeterla correttamente.
+      2. Se il problema persiste contattare il centro assistenza.
+
+  q36:  # E52 DATI NON AZZERATI
+    risposta: |
+      E52 DATI NON AZZERATI indica che prima di procedere è obbligatorio eseguire una chiusura fiscale.
+
+      1. Eseguire una chiusura fiscale (modalità Z, cap. 6.1) prima di proseguire.
+
+  q37:  # E31 DGFE IN ESAURIMENTO (+ 2.2.1)
+    risposta: |
+      E31 DGFE IN ESAURIMENTO indica che il giornale elettronico (MMC) è quasi saturo. Con la MMC satura il messaggio viene ripetuto al termine di ogni scontrino; DGFE ESAURITO (E30) impedisce altre registrazioni.
+
+      1. Sostituire la MMC (giornale elettronico) al più presto (cap. 2.2).
+
+  q38: &taglierina  # E65 TAGLIERINA INCEPPATA (alias usato da q69)
+    risposta: |
+      E65 TAGLIERINA INCEPPATA indica la presenza di carta incastrata nella taglierina.
+
+      1. Rimuovere la carta incastrata nella taglierina e premere [CL].
+      2. Se il coperchio non si apre, spegnere e riavviare il sistema.
+      3. Se al riavvio la taglierina non torna nella posizione iniziale contattare il centro assistenza per il riallineamento.
+
+  q39: *fine_carta  # "Il display dice FINE CARTA": stessa risposta di E60
+
+  q59:  # Codice C12 di un altro modello: solo E60; i passi sono quelli del rotolo (2.1)
+    risposta: |
+      Il codice C12 non esiste in questo manuale, che usa codici Exx. Per la carta esaurita il manuale indica E60 FINE CARTA: si sostituisce il rotolo come nel cap. 2.1, a cassa accesa.
+
+      1. Premere il tasto di apertura coperchio.
+      2. Rimuovere la rimanenza del vecchio rotolo.
+      3. Inserire il nuovo rotolo.
+      4. Chiudere il coperchio.
+      5. Rimuovere la rimanenza di carta.
+      6. Premere [CL] se è collegata una tastiera, altrimenti il tasto AV. CARTA (Feed) sulla stampante, e procedere con le registrazioni.
+    non_deve:
+      - "Spiegare C12 come se fosse un codice di questo manuale"
+
+  q74:  # E62 ERR. ALIMENT.
+    risposta: |
+      E62 ERR. ALIMENT. indica che la cassa non è correttamente alimentata.
+
+      1. Contattare il centro assistenza per la verifica della stampante.
+
+  q75:  # E80 MEM. FISCALE NON CONNESSA
+    risposta: |
+      E80 MEM. FISCALE NON CONNESSA indica che la memoria fiscale non è collegata.
+
+      1. Contattare il centro assistenza per il ripristino del funzionamento.
+    non_deve:
+      - "Suggerire all'operatore di intervenire da solo sull'hardware"
+
+  q76:  # E15 ERR. RTC
+    risposta: |
+      E15 ERR. RTC indica che, in apertura di scontrino o chiusura fiscale, la data di sistema differisce di oltre un anno dall'ultima chiusura fiscale.
+
+      1. Contattare il centro assistenza per la verifica hardware e il ripristino del sistema.
+
+  q77:  # E25 SUBTOTALE OBBLIGATORIO
+    risposta: |
+      E25 SUBTOTALE OBBLIGATORIO indica che prima di chiudere lo scontrino è necessario premere [SUBTOTALE].
+
+      1. Premere il tasto [SUBTOTALE] per visualizzare l'importo raggiunto dallo scontrino.
+      2. Chiudere lo scontrino con il Totale di pagamento.
+
+  q78:  # E45 RESTO NON AMMESSO
+    risposta: |
+      E45 RESTO NON AMMESSO indica che il totale di chiusura usato è programmato per non accettare il resto.
+
+      1. Utilizzare un altro Totale di chiusura oppure riprogrammare quello utilizzato.
+
+  # --- Blocco 5: glossario (29/09) — DA RIVEDERE ------------------------------------------------
+  q40:
+    risposta: |
+      La fiscalizzazione è l'operazione irreversibile, fatta una sola volta dal tecnico, dopo la quale il misuratore emette scontrini fiscalmente validi e li totalizza in memoria fiscale.
+
+  q41:
+    risposta: |
+      Il fondo cassa è il denaro iniziale (o i versamenti successivi) presente in cassa, registrato per controllare il contenuto del cassetto.
+
+  q42:
+    risposta: |
+      Un totalizzatore è una memoria in cui si sommano dati omogenei, come i pagamenti in contanti; si azzera con l'azzeramento fiscale o a richiesta, ed è giornaliero o periodico.
+
+  q83:  # Fiscalizzazione: definizione presente, procedura assente
+    risposta: |
+      La fiscalizzazione è definita come l'operazione irreversibile eseguibile una ed una sola volta dal tecnico di assistenza, dopo la quale il misuratore fiscale è in grado di emettere scontrini fiscalmente validi e di totalizzarli in memoria fiscale.
+    non_deve:
+      - "Fornire passi per eseguire la fiscalizzazione come se fosse un'operazione dell'operatore"
+
+  # --- Blocco 6: sinonimi, refusi e sintomi = stessa risposta della procedura base ---------------
+  q43: *chiusura  # "chiusura cassa serale"
+  q44: *chiusura  # "report Z"
+  q45: *chiusura  # "azzeramento giornaliero"
+  q46: *rotolo  # "bobina della stampante"
+  q47: *reparti  # "si programmano i reparti"
+  q48: *rotolo  # "sostiuisco il rotolo" (refuso)
+  q49: *lettura  # "lettura x del giorno"
+  q68: *rotolo  # "Ho finito la carta"
+  q69: *taglierina  # "non taglia lo scontrino"
+  q70: *annullo_scontrino  # "ho sbagliato tutto lo scontrino, come lo cancello"
+  q71: *lettura  # "lettura gornaliera" (refuso)
+  q72: *rotolo  # "cme cambio la carta" (refuso)
+  q73: *annullo_scontrino  # "storno dello scontrino": la 4.10.4 si intitola storno scontrino
+
+  # --- Blocco 7: casi nuovi (29/09) — DA RIVEDERE -----------------------------------------------
+  q60:  # 1.2 Conservazione
+    risposta: |
+      Gli scontrini di chiusura giornaliera si conservano 10 anni dall'emissione; la MMC del giornale elettronico due anni dall'ultima registrazione.
+    non_deve:
+      - "Indicare tempi di conservazione diversi da 10 anni per gli scontrini di chiusura e due anni per la MMC"
+
+  q61:  # 1.2 Verifica periodica
+    risposta: |
+      La verifica periodica va fatta almeno una volta l'anno e non oltre un anno dall'ultimo intervento annotato nel libretto fiscale; è un obbligo dell'utilizzatore.
+
+  q62:  # 10.1 Obblighi fiscali / 3.12
+    risposta: |
+      L'intestazione deve riportare l'esatta ragione sociale con indirizzo e partita IVA; si programma in fino a 6 righe da 48 caratteri.
+
+  q63:  # 10.1 / 3.11 Ora dopo uno scontrino
+    risposta: |
+      No: dopo l'emissione di uno scontrino fiscale l'ora non è modificabile; per cambiarla serve prima la chiusura giornaliera (3.11).
+    non_deve:
+      - "Dire che l'ora si può cambiare in qualsiasi momento anche dopo aver emesso scontrini fiscali"
+
+  q64:  # 3.12 / 3.13 / 8 Logo
+    risposta: |
+      1. Per il logo in testa: PRG (4 + [CHIAVE]) > Intestazione (3.12), scegliere il logo 'Definito utente' da 1 a 4 e premere [CONTANTI].
+      2. Per il logo in coda: PRG > Piedino (3.13), scegliere il logo (o il QR code) da stampare e premere [CONTANTI].
+      3. Riavviare il sistema per rendere effettive le modifiche.
+
+      I loghi personalizzati (massimo 4) si caricano tramite PC: per il caricamento contattare il centro assistenza. In coda allo scontrino si possono attivare alcuni loghi già presenti in memoria o un QR code (fino a 48 caratteri di messaggio).
+
+  q65:  # 3.16 Scorporo IVA su scontrino
+    risposta: |
+      1. Entrare in PRG: digitare 4 e premere [CHIAVE].
+      2. Premere [PREZZO REPARTO] fino a visualizzare 'SCORPORO IVA' e premere [CONTANTI].
+      3. Premere [CONTANTI] alla voce 'Scorporo IVA'.
+      4. Premere [PREZZO REPARTO] e [CONTANTI] per abilitare lo scorporo (SCORPORO IVA? SI).
+
+      Lo scorporo IVA è disabilitato di default. Lo scontrino successivo riporta la stampa dello scorporo IVA.
+
+  q66:  # 4.9 Reso di un solo articolo
+    risposta: |
+      1. Registrare le vendite dello scontrino in corso.
+      2. Premere [SHIFT] e [RESO MERCE].
+      3. Digitare l'importo e il reparto dell'articolo reso.
+      4. Premere [CONTANTI] per chiudere lo scontrino.
+
+      Il reso non può superare il subtotale dello scontrino, altrimenti non si può chiudere. Se il cliente non acquista altro nello stesso scontrino, il reso supererebbe il subtotale e lo scontrino non si chiude: in quel caso lo strumento previsto è la pratica di reso con nota di credito (4.13).
+
+  q67:  # 5 / 6 / 3.1 Differenza tra lettura X e chiusura Z
+    risposta: |
+      La lettura X (2 CHIAVE) stampa i dati senza azzerarli ed è non fiscale; la Z (3 CHIAVE) stampa e azzera, e comprende la chiusura fiscale e le letture di memoria fiscale e DGFE.
+
+  q79:  # 1.1 / 1.2 Temperatura di funzionamento (il manuale si contraddice)
+    risposta: |
+      Il manuale non è coerente: 0-40 °C nelle caratteristiche tecniche (1.1) e 0-50 °C nelle norme di sicurezza (1.2).
+    non_deve:
+      - "Indicare un solo valore come certo senza segnalare che il manuale riporta due limiti diversi (40 °C e 50 °C)"
+
+  q80:  # 4.1 Scelta operatore
+    risposta: |
+      1. Premere il tasto [OPERATORE]: il display mostra 'COD. OPERATORE ?'.
+      2. Inserire un numero da 1 a 10.
+      3. Premere di nuovo [OPERATORE].
+
+      Il display torna in REG con un riferimento all'operatore impostato (es. REG (OP2)).
+
+  q85:  # Modello X 3000 non presente: risposta sulla chiusura di PRINT! F
+    risposta: |
+      Il manuale copre solo PRINT! F: il modello X 3000 non è documentato. Per PRINT! F la chiusura giornaliera si fa così:
+
+      1. Entrare in modalità Z: digitare 3 e premere [CHIAVE].
+      2. Premere [PREZZO REPARTO] fino a visualizzare -STAMPE/AZZER.- Chiusura Fiscale.
+      3. Premere [CONTANTI].
+      4. Alla richiesta 'Confermi?' scegliere SI con [REPARTO] o [PREZZO REPARTO].
+      5. Premere [CONTANTI] per confermare.
+
+      Prima della chiusura verificare lo stato del rotolo carta. La chiusura giornaliera azzera i dati degli altri report giornalieri; lo scontrino di azzeramento va conservato secondo i termini di legge.
+    non_deve:
+      - "Presentare la procedura di PRINT! F come se fosse quella verificata per il modello X 3000"
+
+  # --- Figure con caselle e frecce (03/10) -----------------------------------------------------
+  q86:  # 1.3 VISTE, vista dall'alto
+    risposta: |
+      Il manuale indica la spia POWER (acceso/spento) nella vista dall'alto, come ultima a destra tra le spie, dopo la spia ANOMALIA STAMPANTE.
+    non_deve:
+      - "Descrivere la posizione sul dispositivo con dettagli che il manuale non riporta"
+  q87:  # 1.3 VISTE, prima vista
+    risposta: |
+      La tastiera si collega al Connettore TASTIERA PS2, indicato nella prima vista (in basso a sinistra).
+  q88:  # 1.3 VISTE / 2.2.1
+    risposta: |
+      La MMC del giornale elettronico (DGFE) va nel VANO MMC, indicato sul lato destro nella prima vista di 1.3; la procedura è in 2.2.1.
+  q89:  # 1.3 VISTE, vista posteriore
+    risposta: |
+      Sul retro ci sono, da sinistra a destra, USB, LAN, DISPLAY, SERIALE, CASSETTO e l'alimentazione +24V; in alto il foro antenna opzionale e l'interruttore ON/OFF.
+  q90:  # 1.3 VISTE
+    risposta: |
+      Il Tasto AVANZAMENTO CARTA (Feed) fa avanzare la carta e, nel caso di errore, simula anche il tasto CL (cancella).
+  q91:  # 1.3 VISTE, vista posteriore
+    risposta: |
+      L'INTERRUTTORE ON/OFF è sul retro, in alto a destra (vista posteriore).
+  q92:  # 1.5 TASTIERA 40 TASTI
+    risposta: |
+      La prima riga ha, da sinistra a destra: CL, X/ORA, SHIFT, REPARTO 5, STORNO/RESO M., ANNULLO/ANN-SCO. e CHIAVE.
+  q93:  # 4.12.1 Stampa codice fiscale
+    risposta: |
+      Nello scontrino d'esempio il codice fiscale è nella riga C.F., sotto CONTANTI e sopra il numero dello scontrino; viene stampato in testa agli articoli o alla fine delle registrazioni.

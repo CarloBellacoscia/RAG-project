@@ -1,0 +1,11 @@
+# Override per la GPU NVIDIA (serve NVIDIA Container Toolkit; in WSL2 il driver è quello di Windows).
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

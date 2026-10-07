@@ -1,0 +1,28 @@
+# Termini equivalenti del dominio (docs/specs/02_retrieval_reranking_rag.pdf: dizionario
+# di sinonimi estendibile). Ogni gruppo elenca modi diversi di dire la stessa cosa: se la
+# domanda contiene uno dei termini, la ricerca usa anche gli altri. Il confronto è esatto
+# o per radice (plurali, "azzeramenti"), mai per somiglianza: "reso" non deve attivare
+# "resto".
+#
+# Almeno un termine di ogni gruppo compare nel manuale PRINT! F; gli altri sono il gergo
+# con cui gli operatori fanno la domanda ("report Z", "bobina", "chiusura cassa").
+
+equivalenti:
+  # "azzeramento" da solo no: il manuale lo usa anche per i singoli report (6.1).
+  - ["chiusura fiscale", "chiusura giornaliera", "azzeramento giornaliero", "report z",
+     "rapporto z", "chiusura cassa", "chiusura di cassa"]
+  - ["lettura giornaliera", "lettura x", "report x", "rapporto x"]
+  - ["giornale elettronico", "dgfe", "mmc", "giornale di fondo"]
+  - ["rotolo", "bobina", "rotolo di carta", "carta termica"]
+  # "FINE CARTA" è il messaggio del display (errore E60).
+  - ["fine carta", "carta esaurita", "carta finita", "rotolo finito", "rotolo esaurito"]
+  - ["aliquota iva", "aliquota", "iva"]
+  # Le caselle delle viste (1.3) dicono "USB", "LAN", "SERIALE", "INTERRUTTORE ON/OFF": gli operatori chiedono "le porte",
+  # "come accendo la cassa".
+  - ["porte", "porta", "prese", "connettori", "usb", "lan", "seriale"]
+  - ["accensione", "accendere", "accendo", "accendi", "interruttore", "on/off"]
+  - ["nota di credito", "pratica di reso"]
+  # "Il cliente rende un articolo": il manuale lo chiama RESO MERCE (4.9). "rende" non è la radice di "reso".
+  - ["reso merce", "rende", "restituisce", "restituire", "restituzione"]
+  # "Non taglia lo scontrino": il messaggio è E65 TAGLIERINA INCEPPATA.
+  - ["taglierina", "taglia", "tagliare", "taglio"]
